@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Documents - Demo portal B</title>
+<style>
+body{font:16px Georgia,serif;margin:0;background:#fbf8ef;color:#16301f}
+header{background:#22553c;color:#fff;padding:22px 32px;font-size:22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;padding:24px 32px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 4px #0002}.card small{color:#5b6f61}
+.card a{display:inline-block;margin-top:10px;color:#a55c12}footer{padding:0 32px 32px}
+</style>
+<header>Demo portal B - documents {{ start }} to {{ end }}</header>
+{% if rows %}<div class="cards">
+{% for r in rows %}<article class="card"><small>{{ r.invoice.issue_date }}</small><div>{{ r.invoice.vendor_name }}</div>
+  <strong>{{ r.invoice.invoice_no }}</strong><br><a data-kind="invoice" href="/documents/{{ r.file[8:11]|int }}/file">Get PDF</a></article>
+{% endfor %}</div>
+{% else %}<p id="empty">Nothing here.</p>{% endif %}
+<footer>{{ count }} documents. {% if more %}<a class="older" href="/documents?start={{ start }}&amp;end={{ end }}&amp;p={{ p + 1 }}">Show more</a>{% endif %}</footer>
+</html>

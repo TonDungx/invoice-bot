@@ -1,0 +1,10 @@
+.venv
+.git
+**/__pycache__
+**/node_modules
+web/dist
+.env
+samples/out
+data
+out
+docs

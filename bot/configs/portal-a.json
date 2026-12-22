@@ -1,0 +1,18 @@
+{
+  "name": "demo-portal-a",
+  "login": {
+    "url": "${PORTAL_A_URL}/login",
+    "user_env": "PORTAL_A_USER",
+    "password_env": "PORTAL_A_PASSWORD",
+    "user_field": "#email",
+    "password_field": "#password",
+    "submit": "button[type=submit]"
+  },
+  "list": {
+    "url": "${PORTAL_A_URL}/invoices?from={from}&to={to}",
+    "row": "table tbody tr",
+    "empty": ".no-results",
+    "download": "a.pdf",
+    "next": "a[rel=next]"
+  }
+}

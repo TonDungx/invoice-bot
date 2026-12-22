@@ -1,0 +1,180 @@
+"""Selenium bot: sign in to one portal, walk the invoice list, save new PDFs."""
+import json
+import os
+import re
+import time
+from datetime import date, datetime
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import httpx
+from selenium import webdriver
+from selenium.common.exceptions import TimeoutException, WebDriverException
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+
+TRIES = 3
+WAIT_SECONDS = 15
+
+
+class PortalError(Exception):
+    """The portal could not be processed. A screenshot and the HTML are in data/errors."""
+
+
+class LoginRejected(PortalError):
+    """Wrong credentials. Never retried, so the account does not get locked."""
+
+
+class Temporary(Exception):
+    """Worth another try."""
+
+
+class SessionExpired(Temporary):
+    pass
+
+
+def load_config(path: Path) -> dict:
+    text = re.sub(r"\$\{(\w+)\}", lambda m: os.environ[m[1]], path.read_text("utf-8"))
+    return json.loads(text)
+
+
+def make_driver():
+    options = webdriver.ChromeOptions()
+    if os.environ.get("HEADLESS", "1") == "1":
+        options.add_argument("--headless=new")
+    options.add_argument("--window-size=1280,900")
+    if os.environ.get("CHROME_BIN"):  # Docker: Debian's chromium, running as root in the container
+        options.binary_location = os.environ["CHROME_BIN"]
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+        driver = webdriver.Chrome(options, webdriver.ChromeService(os.environ["CHROMEDRIVER"]))
+    else:
+        driver = webdriver.Chrome(options)
+    driver.set_page_load_timeout(30)
+    return driver
+
+
+class Portal:
+    def __init__(self, driver, config, inbox: Path, errors: Path, log=print):
+        self.driver, self.config, self.log = driver, config, log
+        self.inbox, self.errors = inbox / config["name"], errors
+        self.inbox.mkdir(parents=True, exist_ok=True)
+
+    def attempt(self, what, action):
+        """Run action up to three times. Sign in again first when the session has expired."""
+        for n in range(1, TRIES + 1):
+            try:
+                return action()
+            except (Temporary, WebDriverException, httpx.HTTPError) as e:
+                reason = str(e).splitlines()[0][:120] or type(e).__name__
+                self.log(f"  {self.config['name']}: {what}: try {n}/{TRIES} failed ({reason})")
+                if n == TRIES:
+                    raise PortalError(f"{what}: {reason}") from e
+                time.sleep(0.5 * 2 ** (n - 1))  # back-off between tries, never used to wait for a page
+                if isinstance(e, SessionExpired):
+                    self.login()
+
+    def on_login_page(self):
+        return urlsplit(self.driver.current_url).path == urlsplit(self.config["login"]["url"]).path
+
+    def check_status(self):
+        status = self.driver.execute_script("return performance.getEntriesByType('navigation')[0]?.responseStatus || 0")
+        if status >= 500:
+            raise Temporary(f"HTTP {status}")
+
+    def wait(self, condition):
+        return WebDriverWait(self.driver, WAIT_SECONDS).until(condition)
+
+    def login(self):
+        self.attempt("login", self._login)
+
+    def _login(self):
+        cfg = self.config["login"]
+        self.driver.get(cfg["url"])
+        self.check_status()
+        self.wait(EC.element_to_be_clickable((By.CSS_SELECTOR, cfg["user_field"]))).send_keys(os.environ[cfg["user_env"]])
+        self.driver.find_element(By.CSS_SELECTOR, cfg["password_field"]).send_keys(os.environ[cfg["password_env"]])
+        button = self.driver.find_element(By.CSS_SELECTOR, cfg["submit"])
+        button.click()
+        self.wait(EC.staleness_of(button))
+        self.wait(lambda d: d.execute_script("return document.readyState") == "complete")
+        self.check_status()
+        if self.on_login_page():
+            # A session that expired right after sign-in also lands here, but then the form shows no 401.
+            if self.driver.execute_script("return performance.getEntriesByType('navigation')[0].responseStatus") == 401:
+                raise LoginRejected("login: the portal rejected the user name or password")
+            raise Temporary("still on the login page")
+
+    def open_list(self, url):
+        """Return (download links, next page url)."""
+        cfg = self.config["list"]
+        self.driver.get(url)
+        self.check_status()
+        if self.on_login_page():
+            raise SessionExpired("session expired")
+        try:
+            self.wait(EC.presence_of_element_located((By.CSS_SELECTOR, f"{cfg['row']}, {cfg['empty']}")))
+        except TimeoutException:
+            raise Temporary("no invoice rows and no 'empty' marker, has the page layout changed?")
+        rows = self.driver.find_elements(By.CSS_SELECTOR, cfg["row"])
+        links = [row.find_element(By.CSS_SELECTOR, cfg["download"]).get_attribute("href") for row in rows]
+        following = self.driver.find_elements(By.CSS_SELECTOR, cfg["next"])
+        return links, following[0].get_attribute("href") if following else None
+
+    def download(self, url, target: Path):
+        """Fetch with the browser's session cookies: unlike a click, this shows the HTTP status."""
+        if urlsplit(url).netloc != urlsplit(self.config["list"]["url"]).netloc:
+            raise PortalError(f"download link points to another host: {url}")
+        cookies = {c["name"]: c["value"] for c in self.driver.get_cookies()}
+        response = httpx.get(url, cookies=cookies, timeout=30)
+        if response.is_redirect:
+            raise SessionExpired("session expired")
+        if response.status_code != 200:
+            raise Temporary(f"HTTP {response.status_code}")
+        if not response.content.startswith(b"%PDF"):
+            raise Temporary("the file is not a PDF")
+        part = target.with_suffix(".part")
+        part.write_bytes(response.content)
+        part.replace(target)  # a crash never leaves half a PDF behind
+
+    def run(self, start: date, end: date):
+        """Returns (new files, skipped files)."""
+        try:
+            self.login()
+            new = skipped = 0
+            url = self.config["list"]["url"].replace("{from}", start.isoformat()).replace("{to}", end.isoformat())
+            while url:
+                links, following = self.attempt("invoice list", lambda: self.open_list(url))
+                for link in links:
+                    # ponytail: the link identifies the file; a portal that replaces a PDF behind the same link needs a hash check
+                    target = self.inbox / (re.sub(r"\W+", "-", urlsplit(link).path).strip("-") + ".pdf")
+                    if target.exists():
+                        skipped += 1
+                        continue
+                    self.attempt(f"download {target.name}", lambda: self.download(link, target))
+                    new += 1
+                    self.log(f"  {self.config['name']}: saved {target.name}")
+                url = following
+            return new, skipped
+        except (PortalError, WebDriverException) as e:
+            self.save_evidence()
+            raise e if isinstance(e, PortalError) else PortalError(str(e).splitlines()[0]) from e
+
+    def save_evidence(self):
+        self.errors.mkdir(parents=True, exist_ok=True)
+        stem = self.errors / f"{self.config['name']}-{datetime.now():%Y%m%d-%H%M%S}"
+        try:
+            self.driver.save_screenshot(f"{stem}.png")
+            Path(f"{stem}.html").write_text(self.driver.page_source, encoding="utf-8")
+            self.log(f"  {self.config['name']}: evidence saved to {stem}.png and .html")
+        except WebDriverException as e:
+            self.log(f"  {self.config['name']}: could not save evidence ({type(e).__name__})")
+
+
+def run_portal(config_path: Path, start: date, end: date, data: Path, log=print):
+    driver = make_driver()
+    try:
+        return Portal(driver, load_config(config_path), data / "inbox", data / "errors", log).run(start, end)
+    finally:
+        driver.quit()

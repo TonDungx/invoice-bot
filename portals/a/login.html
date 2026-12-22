@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Sign in - Demo portal A</title>
+<style>
+body{font:15px Verdana,sans-serif;background:#e9edf2;margin:0;color:#1d2a3a}
+header{background:#1f3a5f;color:#fff;padding:14px 24px}
+form{background:#fff;border:1px solid #b9c4d1;width:300px;margin:60px auto;padding:24px}
+label{display:block;margin:12px 0 4px}input{width:100%;box-sizing:border-box;padding:8px}
+button{margin-top:18px;padding:9px 18px;background:#1f3a5f;color:#fff;border:0}.error{color:#a11}
+</style>
+<header>Demo portal A (fictitious suppliers)</header>
+<form method="post" action="/login">
+  <strong>Supplier sign in</strong>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <label for="email">Email</label><input id="email" name="email" required>
+  <label for="password">Password</label><input id="password" name="password" type="password" required>
+  <button type="submit">Sign in</button>
+</form>
+</html>

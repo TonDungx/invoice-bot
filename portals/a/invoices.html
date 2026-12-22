@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Invoices - Demo portal A</title>
+<style>
+body{font:14px Verdana,sans-serif;background:#e9edf2;margin:0;color:#1d2a3a}
+header{background:#1f3a5f;color:#fff;padding:14px 24px}main{padding:20px 24px;max-width:900px}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #b9c4d1;padding:7px 10px;text-align:left}
+th{background:#d5deea}form{margin-bottom:14px}nav{margin-top:14px}
+</style>
+<header>Demo portal A (fictitious suppliers)</header>
+<main>
+  <form><label>From <input type="date" name="from" value="{{ start }}"></label> <label>to <input type="date" name="to" value="{{ end }}"></label> <button>Filter</button></form>
+  {% if rows %}
+  <table>
+    <thead><tr><th>Date</th><th>Supplier</th><th>Invoice</th><th>File</th></tr></thead>
+    <tbody>
+    {% for r in rows %}<tr><td>{{ r.invoice.issue_date }}</td><td>{{ r.invoice.vendor_name }}</td><td>{{ r.invoice.invoice_no }}</td>
+      <td><a class="pdf" href="/invoices/{{ r.file[8:11]|int }}.pdf">Download</a></td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p class="no-results">No invoices in this period.</p>{% endif %}
+  <nav>Page {{ page }} - {{ count }} invoices {% if more %}<a rel="next" href="/invoices?from={{ start }}&amp;to={{ end }}&amp;page={{ page + 1 }}">Next page</a>{% endif %}</nav>
+</main>
+</html>

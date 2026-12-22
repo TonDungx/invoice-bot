@@ -1,0 +1,90 @@
+import csv
+import io
+
+from decimal import Decimal
+
+import pytest
+from fastapi.testclient import TestClient
+
+from api import store
+from api.main import app
+
+
+@pytest.fixture
+def client(db):
+    with TestClient(app) as c:
+        yield c
+
+
+def ids(client):
+    return [row["id"] for row in client.get("/api/invoices").json()]
+
+
+def test_same_file_twice_makes_one_row(db, invoice, make_pdf):
+    pdf = make_pdf()
+    assert store.add(db, pdf, invoice) == "ready"
+    assert store.add(db, pdf, invoice) is None
+    assert db.execute("select count(*) as n from invoices").fetchone()["n"] == 1
+
+
+def test_second_approval_of_the_same_invoice_number_is_blocked(client, db, invoice, make_pdf):
+    store.add(db, make_pdf(), invoice)
+    store.add(db, make_pdf("second copy, different file"), invoice)
+    second, first = ids(client)
+    assert client.post(f"/api/invoices/{first}/approve", json={"approved_by": "Ann"}).status_code == 200
+    blocked = client.post(f"/api/invoices/{second}/approve", json={"approved_by": "Ann"})
+    assert blocked.status_code == 409
+    assert client.get(f"/api/invoices/{second}").json()["status"] == "ready"
+    # Rejecting the first one frees the number.
+    client.post(f"/api/invoices/{first}/reject")
+    assert client.post(f"/api/invoices/{second}/approve", json={"approved_by": "Ann"}).status_code == 200
+
+
+def test_approval_needs_a_name(client, db, invoice, make_pdf):
+    store.add(db, make_pdf(), invoice)
+    assert client.post(f"/api/invoices/{ids(client)[0]}/approve", json={"approved_by": "  "}).status_code == 422
+
+
+def test_unreadable_document_waits_for_a_person(client, db, invoice, make_pdf):
+    assert store.add(db, make_pdf(), None, "damaged PDF") == "needs_review"
+    i = ids(client)[0]
+    assert client.post(f"/api/invoices/{i}/approve", json={"approved_by": "Ann"}).status_code == 422
+    fixed = client.put(f"/api/invoices/{i}", json=invoice.model_dump(mode="json"))
+    assert fixed.json() == {"status": "ready", "reasons": []}
+    assert client.post(f"/api/invoices/{i}/approve", json={"approved_by": "Ann"}).status_code == 200
+    assert client.put(f"/api/invoices/{i}", json=invoice.model_dump(mode="json")).status_code == 409
+
+
+def test_correction_is_checked_again(client, db, invoice, make_pdf):
+    store.add(db, make_pdf(), invoice)
+    wrong = invoice.model_dump(mode="json") | {"total": "1"}
+    assert client.put(f"/api/invoices/{ids(client)[0]}", json=wrong).json() == {"status": "needs_review", "reasons": ["subtotal + tax != total"]}
+
+
+def test_pdf_and_page_image(client, db, invoice, make_pdf):
+    store.add(db, make_pdf(), invoice)
+    i = ids(client)[0]
+    assert client.get(f"/api/invoices/{i}").json()["pages"] == 1
+    assert client.get(f"/api/invoices/{i}/pdf").content.startswith(b"%PDF")
+    assert client.get(f"/api/invoices/{i}/pages/1.png").content.startswith(b"\x89PNG")
+    assert client.get(f"/api/invoices/{i}/pages/9.png").status_code == 404
+    assert client.get("/api/invoices/999999").status_code == 404
+
+
+def test_csv_escapes_formulas_only_in_text_columns(client, db, invoice, make_pdf):
+    for n, name in enumerate(["=HYPERLINK(1)", "+1", "-1", "@x", " =1+1", "Plain, \"quoted\""]):
+        inv = invoice.model_copy(update={"vendor_name": name, "invoice_no": f"N{n}", "total": Decimal(-5)})
+        store.add(db, make_pdf(name), inv)
+    for i in ids(client):
+        client.post(f"/api/invoices/{i}/approve", json={"approved_by": "=Ann"})
+    body = client.get("/api/export.csv").content
+    assert body.startswith(b"\xef\xbb\xbf")
+    rows = list(csv.DictReader(io.StringIO(body.decode("utf-8-sig"))))
+    assert [r["vendor_name"] for r in rows] == ["'=HYPERLINK(1)", "'+1", "'-1", "'@x", "' =1+1", 'Plain, "quoted"']
+    assert rows[0]["approved_by"] == "'=Ann"
+    assert rows[0]["total"] == "-5"  # a number stays a number
+
+
+def test_csv_leaves_out_what_is_not_approved(client, db, invoice, make_pdf):
+    store.add(db, make_pdf(), invoice)
+    assert list(csv.DictReader(io.StringIO(client.get("/api/export.csv").content.decode("utf-8-sig")))) == []

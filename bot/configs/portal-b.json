@@ -1,0 +1,18 @@
+{
+  "name": "demo-portal-b",
+  "login": {
+    "url": "${PORTAL_B_URL}/account/signin",
+    "user_env": "PORTAL_B_USER",
+    "password_env": "PORTAL_B_PASSWORD",
+    "user_field": "input[name=username]",
+    "password_field": "input[name=passcode]",
+    "submit": "button.go"
+  },
+  "list": {
+    "url": "${PORTAL_B_URL}/documents?start={from}&end={to}",
+    "row": ".card",
+    "empty": "#empty",
+    "download": "a[data-kind=invoice]",
+    "next": "a.older"
+  }
+}
