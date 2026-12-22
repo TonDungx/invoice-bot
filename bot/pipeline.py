@@ -6,6 +6,7 @@
 import argparse
 import sys
 import time
+import traceback
 from datetime import date
 from pathlib import Path
 
@@ -110,9 +111,14 @@ def main():
     parser.add_argument("--csv", type=Path, default=Path("out/invoices.csv"))
     parser.add_argument("--every", type=float, metavar="HOURS", help="keep running on this schedule")
     args = parser.parse_args()
-    store.init()
     while True:
-        ok = run_once(args)
+        try:
+            store.init()
+            ok = run_once(args)
+        except Exception as e:  # for example, the database is away. The next scheduled run tries again.
+            traceback.print_exc()
+            log(f"FAILED: this run stopped early ({type(e).__name__}: {str(e).strip()})")
+            ok = False
         if not args.every:
             sys.exit(0 if ok else 1)
         time.sleep(args.every * 3600)

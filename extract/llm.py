@@ -12,6 +12,7 @@ import pypdfium2
 from PIL import Image
 from pypdf import PdfReader
 
+from extract.tax_id import tax_id_problems
 from extract.validate import Invoice
 
 PROMPT = """Extract the invoice below into JSON.
@@ -25,8 +26,6 @@ MAX_CHARS = 9000  # longer text would not fit in the context window and would be
 MAX_PAGES = 3
 MIN_TEXT = 50  # fewer characters than this: treat the PDF as a scan
 SCAN_REASON = "scan: the values cannot be checked by code, compare them with the image"
-# "Tax ID: X", "VAT No X", "USt-IdNr. / VAT ID: X", "MST/Tax code: X". The last label in the text wins.
-TAX_LABEL = re.compile(r"(?i)^(.*)(?<![a-z])(?:tax|vat|ust|mst|gst|abn|tin)[\s./_-]*(?:id(?:nr)?|no|nr|number|code)(?![a-z])\.?\s*[:#]?\s*(.*)$")
 
 
 class ExtractError(Exception):
@@ -87,18 +86,6 @@ def squash(text: str) -> str:
     return re.sub(r"\s", "", text).casefold()
 
 
-def vendor_tax_ids(text: str) -> set[str]:
-    """Every value printed next to a tax ID label, except the buyer's."""
-    found = set()
-    for line in text.splitlines():
-        parts = re.split(r"\s{2,}", line.strip())
-        for part, following in zip(parts, [*parts[1:], ""]):
-            match = TAX_LABEL.match(part)
-            if match and not re.search(r"(?i)customer|buyer|bill to", match[1]):
-                found.add(squash(match[2] or following))
-    return found - {"", squash(os.environ.get("BUYER_TAX_ID", ""))}
-
-
 def not_printed(inv: Invoice, pdf: bytes) -> list[str]:
     """Values that do not occur in the PDF text, so the model made them up or converted them wrongly.
     Sums cannot show this: every amount multiplied by 1000 still adds up. A scan has no text to compare
@@ -113,11 +100,8 @@ def not_printed(inv: Invoice, pdf: bytes) -> list[str]:
     for field in ("vendor_name", "vendor_tax_id", "invoice_no"):
         if squash(getattr(inv, field)) not in squash(text):
             out.append(f"{field.replace('_', ' ')} is not printed in the document")
-    labelled = vendor_tax_ids(text)
-    if len(labelled) > 1:
-        out.append("the document shows more than one vendor tax ID")
-    elif squash(inv.vendor_tax_id) not in labelled:
-        out.append("vendor tax ID is not next to a tax ID label")
+    amounts = [f"{v.normalize():f}" for _, v in values]
+    out += tax_id_problems(inv.vendor_tax_id, text, os.environ.get("BUYER_TAX_ID", ""), [inv.invoice_no, *amounts])
     return out
 
 

@@ -8,7 +8,9 @@ from pathlib import Path
 import httpx
 import pytest
 
+from bot import runner
 from bot.runner import LoginRejected, PortalError, run_portal
+from selenium.common.exceptions import WebDriverException
 from tests.test_chaos import Script
 
 pytestmark = pytest.mark.browser
@@ -96,15 +98,17 @@ def test_wrong_next_selector_is_noticed(portal, tmp_path):
 def stub(tmp_path, monkeypatch):
     """A tiny portal with any list of links. files: link -> (status, body)."""
     class Handler(BaseHTTPRequestHandler):
-        files, following, hits = {}, "", []
+        files, following, hits, rows = {}, "", [], None  # rows: links as listed, when they differ from files
 
         def do_GET(self):
             self.hits.append(self.path)
             if self.path == "/login":
                 self.answer(200, b"<form method=post><input id=u><input id=p><button>Go</button></form>")
             elif self.path.startswith("/list"):
-                items = "".join(f"<li><a href='{link}'>PDF</a></li>" for link in self.files)
-                self.answer(200, f"<ul>{items}</ul><b>{len(self.files)}</b>{self.following}".encode())
+                links = self.rows or list(self.files)
+                items = "".join(f"<li><a href='{link}'>PDF</a></li>" for link in links)
+                following = self.following(self.path) if callable(self.following) else self.following
+                self.answer(200, f"<ul>{items}</ul><b>{len(links)}</b>{following}".encode())
             else:
                 self.answer(*self.files.get(self.path, (404, b"")))
 
@@ -173,3 +177,48 @@ def test_next_link_to_the_same_page_stops(stub, tmp_path):
     finally:
         monitor.cancel()
     assert len([h for h in stub.hits if h.startswith("/list?")]) == 1
+
+
+def test_next_pages_that_repeat_the_same_invoices_stop(stub, tmp_path):
+    """?page=2, ?page=3 and so on, all with the same rows: every address is new, so only the rows show the loop."""
+    stub.files = {"/1.pdf": (200, b"%PDF-1")}
+    stub.following = staticmethod(lambda path: f"<a class=next href='/list?page={len(stub.hits)}'>Next</a>" if len(stub.hits) < 30 else "")
+    with pytest.raises(PortalError, match="same invoices again"):
+        run_portal(stub.config, *PERIOD, tmp_path)
+    assert len([h for h in stub.hits if h.startswith("/list?")]) == 2
+
+
+def test_two_rows_with_the_same_link(stub, tmp_path):
+    stub.files = {"/1.pdf": (200, b"%PDF-1"), "/2.pdf": (200, b"%PDF-2")}
+    stub.rows = ["/1.pdf", "/2.pdf", "/2.pdf"]
+    assert run_portal(stub.config, *PERIOD, tmp_path) == (2, 0)
+    assert run_portal(stub.config, *PERIOD, tmp_path) == (0, 2)
+
+
+@pytest.mark.parametrize("key", ["user_field", "password_field", "submit"])
+def test_wrong_sign_in_selector_is_named(stub, tmp_path, monkeypatch, key):
+    monkeypatch.setattr("bot.runner.WAIT_SECONDS", 1)
+    config = json.loads(stub.config.read_text("utf-8"))
+    config["login"][key] = "#renamed-by-the-portal"
+    stub.config.write_text(json.dumps(config), encoding="utf-8")
+    with pytest.raises(PortalError, match=f"{key} '#renamed-by-the-portal'"):
+        run_portal(stub.config, *PERIOD, tmp_path)
+
+
+def test_chrome_error_while_the_page_changes_does_not_cost_a_try(stub, tmp_path, monkeypatch):
+    """Chrome sometimes answers this when it is asked about a button of the page it is leaving."""
+    stub.files, real, raised = {"/1.pdf": (200, b"%PDF-1")}, runner.EC.staleness_of, []
+
+    def staleness_of(element):
+        condition = real(element)
+
+        def ask(driver):
+            if not raised:
+                raised.append(1)
+                raise WebDriverException("unknown error: unhandled inspector error: Node with given id does not belong to the document")
+            return condition(driver)
+        return ask
+    monkeypatch.setattr(runner.EC, "staleness_of", staleness_of)
+    log = []
+    assert run_portal(stub.config, *PERIOD, tmp_path, log.append) == (1, 0)
+    assert raised and not any("failed" in line for line in log)

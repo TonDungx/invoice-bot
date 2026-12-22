@@ -16,6 +16,8 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 TRIES = 3
+REQUIRED = {"login": ("url", "user_env", "password_env", "user_field", "password_field", "submit"),
+            "list": ("url", "row", "empty", "download", "next", "count")}
 WAIT_SECONDS = 15
 
 
@@ -36,12 +38,19 @@ class SessionExpired(Temporary):
 
 
 def load_config(path: Path) -> dict:
-    """Fill in ${VARIABLES} and check that the sign-in variables are set."""
+    """Fill in ${VARIABLES} and check that every key and the sign-in variables are there."""
     def variable(name):
         if not os.environ.get(name):
             raise PortalError(f"{path.name}: the environment variable {name} is not set")
         return os.environ[name]
-    config = json.loads(re.sub(r"\$\{(\w+)\}", lambda m: variable(m[1]), path.read_text("utf-8")))
+    text = re.sub(r"\$\{(\w+)\}", lambda m: variable(m[1]), path.read_text("utf-8"))
+    try:
+        config = json.loads(text)
+    except ValueError as e:
+        raise PortalError(f"{path.name} is not valid JSON: {e}") from e
+    missing = [f"{section}.{key}" for section, keys in REQUIRED.items() for key in keys if not config.get(section, {}).get(key)]
+    if missing or not config.get("name"):
+        raise PortalError(f"{path.name}: missing {', '.join(missing) or 'name'}")
     variable(config["login"]["user_env"])
     variable(config["login"]["password_env"])
     return config
@@ -91,8 +100,17 @@ class Portal:
         if status >= 500:
             raise Temporary(f"HTTP {status}")
 
-    def wait(self, condition):
-        return WebDriverWait(self.driver, WAIT_SECONDS).until(condition)
+    def wait(self, condition, problem):
+        """Wait for a condition. While a page is being replaced, Chrome can answer with errors such as "Node with
+        given id does not belong to the document". They mean "ask again", not "this try failed"."""
+        try:
+            return WebDriverWait(self.driver, WAIT_SECONDS, ignored_exceptions=[WebDriverException]).until(condition)
+        except TimeoutException:
+            raise Temporary(f"{problem}, has the page layout changed?") from None
+
+    def field(self, key):
+        selector = self.config["login"][key]
+        return self.wait(EC.element_to_be_clickable((By.CSS_SELECTOR, selector)), f"nothing on the sign-in page matches {key} '{selector}'")
 
     def login(self):
         self.attempt("login", self._login)
@@ -101,12 +119,12 @@ class Portal:
         cfg = self.config["login"]
         self.driver.get(cfg["url"])
         self.check_status()
-        self.wait(EC.element_to_be_clickable((By.CSS_SELECTOR, cfg["user_field"]))).send_keys(os.environ[cfg["user_env"]])
-        self.driver.find_element(By.CSS_SELECTOR, cfg["password_field"]).send_keys(os.environ[cfg["password_env"]])
-        button = self.driver.find_element(By.CSS_SELECTOR, cfg["submit"])
+        self.field("user_field").send_keys(os.environ[cfg["user_env"]])
+        self.field("password_field").send_keys(os.environ[cfg["password_env"]])
+        button = self.field("submit")
         button.click()
-        self.wait(EC.staleness_of(button))
-        self.wait(lambda d: d.execute_script("return document.readyState") == "complete")
+        self.wait(EC.staleness_of(button), f"nothing happened after a click on submit '{cfg['submit']}'")
+        self.wait(lambda d: d.execute_script("return document.readyState") == "complete", "the page after sign-in did not finish loading")
         self.check_status()
         if self.on_login_page():
             # A session that expired right after sign-in also lands here, but then the form shows no 401.
@@ -121,17 +139,15 @@ class Portal:
         self.check_status()
         if self.on_login_page():
             raise SessionExpired("session expired")
-        try:
-            self.wait(EC.presence_of_element_located((By.CSS_SELECTOR, f"{cfg['row']}, {cfg['empty']}")))
-        except TimeoutException:
-            raise Temporary("no invoice rows and no 'empty' marker, has the page layout changed?")
+        self.wait(EC.presence_of_element_located((By.CSS_SELECTOR, f"{cfg['row']}, {cfg['empty']}")),
+                  f"no invoice row '{cfg['row']}' and no 'empty' marker '{cfg['empty']}'")
         rows = self.driver.find_elements(By.CSS_SELECTOR, cfg["row"])
         links = [row.find_element(By.CSS_SELECTOR, cfg["download"]).get_attribute("href") for row in rows]
         following = self.driver.find_elements(By.CSS_SELECTOR, cfg["next"])
         count = self.driver.find_elements(By.CSS_SELECTOR, cfg["count"])
         digits = re.sub(r"\D", "", count[0].text) if count else ""
         if not digits:
-            raise Temporary("the number of invoices is not on the page, has the page layout changed?")
+            raise Temporary(f"no number of invoices in count '{cfg['count']}', has the page layout changed?")
         return links, following[0].get_attribute("href") if following else None, int(digits)
 
     def download(self, url, target: Path):
@@ -155,12 +171,15 @@ class Portal:
         try:
             self.login()
             new = skipped = 0
-            seen, pages, failed = set(), set(), []
+            seen, pages, failed, repeated = set(), set(), [], 0
             url = self.config["list"]["url"].replace("{from}", start.isoformat()).replace("{to}", end.isoformat())
             while url:
                 pages.add(url)
                 links, following, count = self.attempt("invoice list", lambda: self.open_list(url))
-                for link in links:
+                if links and seen.issuperset(links):
+                    raise PortalError("the next page shows the same invoices again")
+                repeated += len(links) - len(set(links))  # two rows on one page can share a PDF
+                for link in dict.fromkeys(links):
                     seen.add(link)
                     target = self.inbox / file_name(link)
                     if target.exists():
@@ -180,8 +199,8 @@ class Portal:
                 if following in pages:
                     raise PortalError("the next-page link leads back to a page that was already read")
                 url = following
-            if len(seen) != count:
-                raise PortalError(f"the portal lists {count} invoices but the bot found {len(seen)}, has the page layout changed?"
+            if len(seen) + repeated != count:
+                raise PortalError(f"the portal lists {count} invoices but the bot found {len(seen) + repeated}, has the page layout changed?"
                                   f" ({new} new files were saved)")
             if failed:
                 raise PortalError(f"{len(failed)} files failed, {new} new files were saved: {'; '.join(failed)}")

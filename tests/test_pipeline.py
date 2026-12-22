@@ -1,10 +1,12 @@
 """One bad file, or a bad environment, must not stop the rest of a run."""
 import argparse
 import io
+import json
 import sys
 from datetime import date
 
 import httpx
+import psycopg
 import pytest
 from pypdf import PdfWriter
 
@@ -135,3 +137,62 @@ def test_vietnamese_letters_in_a_redirected_log(monkeypatch, database):
     with pytest.raises(SystemExit) as end:
         pipeline.main()
     assert end.value.code == 0 and "ĐẠI VIỆT" in raw.getvalue().decode("utf-8")
+
+
+def test_config_without_a_key_does_not_stop_the_other_portal(run, monkeypatch, tmp_path):
+    from bot.runner import load_config
+    for letter in "AB":
+        for name in ("URL", "USER", "PASSWORD"):
+            monkeypatch.setenv(f"PORTAL_{letter}_{name}", "http://x")
+    folder, done = tmp_path / "configs", []
+    folder.mkdir()
+    for path in pipeline.CONFIGS.glob("*.json"):
+        config = json.loads(path.read_text("utf-8"))
+        if path.stem == "portal-a":
+            del config["list"]["count"]
+        (folder / path.name).write_text(json.dumps(config), encoding="utf-8")
+    monkeypatch.setattr(pipeline, "CONFIGS", folder)
+
+    def portal(path, *args):  # the first lines of run_portal, and what open_list does with the key
+        config = load_config(path)
+        assert config["list"]["count"]
+        done.append(config["name"])
+        return 0, 0
+    monkeypatch.setattr(pipeline, "run_portal", portal)
+    ok, output = run()
+    assert not ok and done == ["demo-portal-b"]
+    assert "portal-a.json: missing list.count" in output
+
+
+def test_schedule_survives_a_database_that_is_away(monkeypatch):
+    """The first connection after the outage works again, so the next scheduled run must happen."""
+    answers = [psycopg.OperationalError("connection refused"), psycopg.OperationalError("connection refused"), True]
+    monkeypatch.setattr(store, "init", lambda: None)
+
+    def run_once(args):
+        if not answers:
+            raise KeyboardInterrupt  # the person stops the schedule
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+    monkeypatch.setattr(pipeline, "run_once", run_once)
+    monkeypatch.setattr(sys, "argv", ["pipeline", "--every", "24"])
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(io.BytesIO(), encoding="utf-8"))
+    monkeypatch.setattr(pipeline.time, "sleep", lambda s: None)
+    with pytest.raises(KeyboardInterrupt):
+        pipeline.main()
+    assert answers == []
+
+
+def test_single_run_without_a_database_ends_with_an_error(monkeypatch):
+    def away():
+        raise psycopg.OperationalError("connection refused")
+    monkeypatch.setattr(store, "init", away)
+    monkeypatch.setattr(sys, "argv", ["pipeline"])
+    out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+    monkeypatch.setattr(sys, "stdout", out)
+    with pytest.raises(SystemExit) as end:
+        pipeline.main()
+    out.flush()
+    assert end.value.code == 1 and "stopped early" in out.buffer.getvalue().decode()
