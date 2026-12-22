@@ -57,13 +57,49 @@ npm --prefix web run dev        # http://127.0.0.1:3102
 
 ## Measured accuracy
 
-@@RESULTS@@
+Two generated sets of 50 invoices: 4 layouts, 8 vendors, 10 scans, 5 wrong printed totals per set. The prompt and the checks were tuned on set 1. Set 2 was generated later with another seed and measured once.
+
+| Field | Set 1, text (40) | Set 1, scans (10) | Set 2, text (40) | Set 2, scans (10) |
+|---|---|---|---|---|
+| vendor_name | 40/40 | 10/10 | 40/40 | 10/10 |
+| vendor_tax_id | 40/40 | 8/10 | 40/40 | 8/10 |
+| invoice_no | 40/40 | 10/10 | 40/40 | 10/10 |
+| issue_date | 40/40 | 10/10 | 40/40 | 10/10 |
+| currency | 40/40 | 10/10 | 40/40 | 10/10 |
+| subtotal | 40/40 | 10/10 | 40/40 | 10/10 |
+| tax | 40/40 | 10/10 | 40/40 | 10/10 |
+| total | 40/40 | 10/10 | 40/40 | 10/10 |
+| lines: all numbers | 40/40 | 10/10 | 40/40 | 10/10 |
+| lines: all descriptions | 40/40 | 10/10 | 40/40 | 10/10 |
+| **every field correct** | **40/40** | **8/10** | **40/40** | **8/10** |
+| seconds per invoice (median) | 17.3 | 12.6 | 17.3 | 8.2 |
+
+| Checks | Set 1 | Set 2 |
+|---|---|---|
+| wrong printed total sent to review | 5/5 | 5/5 |
+| correct invoice sent to review after a misread | 2/45 | 2/45 |
+| misread and not caught | 0 | 0 |
+
+- The same 50 files in Docker gave one more misread scan (3 of 10 with the wrong tax ID, all caught), so expect small differences between runs.
+- Machine: Windows 11, 16 GB RAM, 6 GB GPU. Both models run locally.
+- **Read this with care.** Both sets use the same 4 layouts and the same vendors, so set 2 shows that new numbers work, not that new layouts do. Real invoices will score lower.
+- The first full run on set 1 was worse: 38/40 text PDFs and 3/10 scans had every field correct, and 7 misread scans passed the checks. Five were dates such as `10.03.2026` read as `1003-02-20`, two were the buyer's tax ID in place of the vendor's. The date is now copied as text and parsed by code, and our own tax ID in the vendor field goes to review.
+
+Measure again:
+
+```bash
+.venv/Scripts/python -m eval.run
+.venv/Scripts/python -m samples.generate --seed 7 --out samples/out/heldout
+.venv/Scripts/python -m eval.run --samples samples/out/heldout --name heldout
+```
 
 ## Technical decisions
 
 - **The model copies numbers as text, code converts them.** When `qwen2.5:7b` had to return JSON numbers, it once multiplied every amount on an invoice by 1000. That still adds up, so the arithmetic checks passed.
 - **Every number must be printed in the PDF.** This check catches the case above. It also checks the vendor name, tax ID and invoice number. It needs a text layer, so it does not cover scans.
 - **An empty or all-zero answer goes to review.** Its sums are correct too.
+- **Our own tax ID in the vendor field goes to review** (`BUYER_TAX_ID`), because the scan model sometimes picks the "Bill to" block.
+- **Dates such as 03/02/2026 are refused**, because they can mean March or February. A person decides.
 - **PDF text is read in layout mode**, so "roll 50 m" and the quantity "16" stay in separate columns.
 - **The bot waits for conditions, not for time.** Each step is tried three times with a growing pause. An expired session means signing in again. A wrong password is never retried. After the last failure it saves a screenshot and the HTML in `data/errors`.
 - **Files are fetched over HTTP with the browser's cookies**, because a click in Selenium does not show the status code.
@@ -87,4 +123,4 @@ A new portal is one more file in `bot/configs/`. Passwords stay in environment v
 .venv/Scripts/python -m pytest -m "not browser and not ollama"   # needs only PostgreSQL
 ```
 
-The tests create and use their own database, `invoice_test`. Last result: @@TESTS@@
+The tests create and use their own database, `invoice_test`. Last result: 44 passed on 2026-12-22 (Windows 11, Python 3.12).

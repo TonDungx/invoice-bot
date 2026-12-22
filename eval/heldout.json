@@ -1,0 +1,2852 @@
+{
+ "date": "2026-12-22",
+ "models": [
+  "qwen2.5:7b",
+  "qwen2.5vl:3b"
+ ],
+ "machine": "Windows-11-10.0.26300-SP0",
+ "rows": [
+  {
+   "file": "invoice-001.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 27.8,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Blue Harbor Freight Demo LLC",
+    "vendor_tax_id": "US-47-3310982",
+    "invoice_no": "BH26001",
+    "issue_date": "2026-01-11",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "35",
+      "unit_price": "118.12",
+      "amount": "4134.20"
+     },
+     {
+      "description": "Bubble wrap roll 50 m",
+      "quantity": "24",
+      "unit_price": "17.74",
+      "amount": "425.76"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "4",
+      "unit_price": "21.64",
+      "amount": "86.56"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "14",
+      "unit_price": "64.04",
+      "amount": "896.56"
+     }
+    ],
+    "subtotal": "5543.08",
+    "tax": "0.00",
+    "total": "5543.08"
+   }
+  },
+  {
+   "file": "invoice-002.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 19.1,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Muster Werkzeug Demo GmbH",
+    "vendor_tax_id": "DE811907254",
+    "invoice_no": "RE-002/2026",
+    "issue_date": "2026-01-18",
+    "currency": "EUR",
+    "lines": [
+     {
+      "description": "Bubble wrap roll 50 m",
+      "quantity": "4",
+      "unit_price": "17.72",
+      "amount": "70.88"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "8",
+      "unit_price": "64.28",
+      "amount": "514.24"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "38",
+      "unit_price": "45.07",
+      "amount": "1712.66"
+     },
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "37",
+      "unit_price": "139.74",
+      "amount": "5170.38"
+     },
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "26",
+      "unit_price": "11.06",
+      "amount": "287.56"
+     }
+    ],
+    "subtotal": "7755.72",
+    "tax": "1473.59",
+    "total": "9229.31"
+   }
+  },
+  {
+   "file": "invoice-003.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 11.7,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Lotus Office Supply Demo JSC",
+    "vendor_tax_id": "0109876543",
+    "invoice_no": "HD00003",
+    "issue_date": "2026-01-23",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Steel drill bit set",
+      "quantity": "19",
+      "unit_price": "38.53",
+      "amount": "732.07"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "10",
+      "unit_price": "118.69",
+      "amount": "1186.90"
+     }
+    ],
+    "subtotal": "1918.97",
+    "tax": "191.90",
+    "total": "2110.87"
+   }
+  },
+  {
+   "file": "invoice-004.pdf",
+   "scan": false,
+   "wrong_total": true,
+   "seconds": 21.0,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [
+    "subtotal + tax != total"
+   ],
+   "got": {
+    "vendor_name": "Cedar IT Services Demo Inc",
+    "vendor_tax_id": "US-82-1140077",
+    "invoice_no": "INV-2026-1004",
+    "issue_date": "2026-01-31",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "On-site support, hours",
+      "quantity": "7.5",
+      "unit_price": "72.70",
+      "amount": "545.25"
+     },
+     {
+      "description": "Steel drill bit set",
+      "quantity": "5",
+      "unit_price": "38.72",
+      "amount": "193.60"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "4",
+      "unit_price": "118.79",
+      "amount": "475.16"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "14",
+      "unit_price": "64.63",
+      "amount": "904.82"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "35",
+      "unit_price": "45.54",
+      "amount": "1593.90"
+     },
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "21",
+      "unit_price": "6.59",
+      "amount": "138.39"
+     }
+    ],
+    "subtotal": "3851.12",
+    "tax": "269.58",
+    "total": "4121.60"
+   }
+  },
+  {
+   "file": "invoice-006.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 20.0,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Alpen Druck Demo AG",
+    "vendor_tax_id": "ATU64938201",
+    "invoice_no": "RE-006/2026",
+    "issue_date": "2026-02-10",
+    "currency": "EUR",
+    "lines": [
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "37",
+      "unit_price": "2.28",
+      "amount": "84.36"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "36",
+      "unit_price": "21.71",
+      "amount": "781.56"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "26",
+      "unit_price": "64.98",
+      "amount": "1689.48"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "35",
+      "unit_price": "118.94",
+      "amount": "4162.90"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "32",
+      "unit_price": "45.35",
+      "amount": "1451.20"
+     },
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "22",
+      "unit_price": "29.64",
+      "amount": "652.08"
+     }
+    ],
+    "subtotal": "8821.58",
+    "tax": "1764.32",
+    "total": "10585.90"
+   }
+  },
+  {
+   "file": "invoice-007.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 23.0,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Mekong Print Demo Co",
+    "vendor_tax_id": "0312345678",
+    "invoice_no": "HD00007",
+    "issue_date": "2026-02-20",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "19",
+      "unit_price": "11.37",
+      "amount": "216.03"
+     },
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "34",
+      "unit_price": "6.34",
+      "amount": "215.56"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "26",
+      "unit_price": "21.76",
+      "amount": "565.76"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "38",
+      "unit_price": "118.72",
+      "amount": "4511.36"
+     }
+    ],
+    "subtotal": "5508.71",
+    "tax": "440.70",
+    "total": "5949.41"
+   }
+  },
+  {
+   "file": "invoice-008.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 17.9,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Northwind Paper Demo Ltd",
+    "vendor_tax_id": "GB902174415",
+    "invoice_no": "INV-2026-1008",
+    "issue_date": "2026-02-23",
+    "currency": "GBP",
+    "lines": [
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "14",
+      "unit_price": "118.40",
+      "amount": "1657.60"
+     },
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "4",
+      "unit_price": "6.54",
+      "amount": "26.16"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "23",
+      "unit_price": "64.20",
+      "amount": "1476.60"
+     }
+    ],
+    "subtotal": "3160.36",
+    "tax": "632.07",
+    "total": "3792.43"
+   }
+  },
+  {
+   "file": "invoice-009.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 19.5,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Blue Harbor Freight Demo LLC",
+    "vendor_tax_id": "US-47-3310982",
+    "invoice_no": "BH26009",
+    "issue_date": "2026-03-02",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Steel drill bit set",
+      "quantity": "24",
+      "unit_price": "38.86",
+      "amount": "932.64"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "14",
+      "unit_price": "45.85",
+      "amount": "641.90"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "16",
+      "unit_price": "64.76",
+      "amount": "1036.16"
+     },
+     {
+      "description": "Bubble wrap roll 50 m",
+      "quantity": "39",
+      "unit_price": "17.25",
+      "amount": "672.75"
+     },
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "16",
+      "unit_price": "6.14",
+      "amount": "98.24"
+     }
+    ],
+    "subtotal": "3381.69",
+    "tax": "0.00",
+    "total": "3381.69"
+   }
+  },
+  {
+   "file": "invoice-011.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 21.8,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Lotus Office Supply Demo JSC",
+    "vendor_tax_id": "0109876543",
+    "invoice_no": "HD00011",
+    "issue_date": "2026-03-15",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "35",
+      "unit_price": "6.96",
+      "amount": "243.60"
+     },
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "21",
+      "unit_price": "11.48",
+      "amount": "241.08"
+     },
+     {
+      "description": "Steel drill bit set",
+      "quantity": "35",
+      "unit_price": "38.02",
+      "amount": "1330.70"
+     },
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "33",
+      "unit_price": "2.36",
+      "amount": "77.88"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "36",
+      "unit_price": "118.01",
+      "amount": "4248.36"
+     }
+    ],
+    "subtotal": "6141.62",
+    "tax": "614.16",
+    "total": "6755.78"
+   }
+  },
+  {
+   "file": "invoice-012.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 10.7,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Cedar IT Services Demo Inc",
+    "vendor_tax_id": "US-82-1140077",
+    "invoice_no": "INV-2026-1012",
+    "issue_date": "2026-03-22",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "15",
+      "unit_price": "6.07",
+      "amount": "91.05"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "24",
+      "unit_price": "118.21",
+      "amount": "2837.04"
+     }
+    ],
+    "subtotal": "2928.09",
+    "tax": "204.97",
+    "total": "3133.06"
+   }
+  },
+  {
+   "file": "invoice-013.pdf",
+   "scan": false,
+   "wrong_total": true,
+   "seconds": 15.7,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [
+    "subtotal + tax != total"
+   ],
+   "got": {
+    "vendor_name": "Kestrel Packaging Demo Pty",
+    "vendor_tax_id": "AU53004085616",
+    "invoice_no": "BH26013",
+    "issue_date": "2026-03-25",
+    "currency": "AUD",
+    "lines": [
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "15",
+      "unit_price": "2.86",
+      "amount": "42.90"
+     },
+     {
+      "description": "Steel drill bit set",
+      "quantity": "25",
+      "unit_price": "38.79",
+      "amount": "969.75"
+     },
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "23",
+      "unit_price": "29.32",
+      "amount": "674.36"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "22",
+      "unit_price": "45.21",
+      "amount": "994.62"
+     }
+    ],
+    "subtotal": "2681.63",
+    "tax": "268.16",
+    "total": "2959.79"
+   }
+  },
+  {
+   "file": "invoice-014.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 14.7,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Alpen Druck Demo AG",
+    "vendor_tax_id": "ATU64938201",
+    "invoice_no": "RE-014/2026",
+    "issue_date": "2026-04-03",
+    "currency": "EUR",
+    "lines": [
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "6",
+      "unit_price": "118.93",
+      "amount": "713.58"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "26",
+      "unit_price": "64.27",
+      "amount": "1671.02"
+     },
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "12",
+      "unit_price": "6.91",
+      "amount": "82.92"
+     },
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "6",
+      "unit_price": "139.09",
+      "amount": "834.54"
+     }
+    ],
+    "subtotal": "3302.06",
+    "tax": "660.41",
+    "total": "3962.47"
+   }
+  },
+  {
+   "file": "invoice-016.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 10.8,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Northwind Paper Demo Ltd",
+    "vendor_tax_id": "GB902174415",
+    "invoice_no": "INV-2026-1016",
+    "issue_date": "2026-04-14",
+    "currency": "GBP",
+    "lines": [
+     {
+      "description": "On-site support, hours",
+      "quantity": "13.5",
+      "unit_price": "72.33",
+      "amount": "976.46"
+     },
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "37",
+      "unit_price": "11.75",
+      "amount": "434.75"
+     }
+    ],
+    "subtotal": "1411.21",
+    "tax": "282.24",
+    "total": "1693.45"
+   }
+  },
+  {
+   "file": "invoice-017.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 19.4,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Blue Harbor Freight Demo LLC",
+    "vendor_tax_id": "US-47-3310982",
+    "invoice_no": "BH26017",
+    "issue_date": "2026-04-21",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "1",
+      "unit_price": "139.84",
+      "amount": "139.84"
+     },
+     {
+      "description": "Bubble wrap roll 50 m",
+      "quantity": "39",
+      "unit_price": "17.09",
+      "amount": "666.51"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "34",
+      "unit_price": "64.26",
+      "amount": "2184.84"
+     },
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "33",
+      "unit_price": "29.08",
+      "amount": "959.64"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "3",
+      "unit_price": "118.91",
+      "amount": "356.73"
+     }
+    ],
+    "subtotal": "4307.56",
+    "tax": "0.00",
+    "total": "4307.56"
+   }
+  },
+  {
+   "file": "invoice-018.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 21.7,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Muster Werkzeug Demo GmbH",
+    "vendor_tax_id": "DE811907254",
+    "invoice_no": "RE-018/2026",
+    "issue_date": "2026-04-25",
+    "currency": "EUR",
+    "lines": [
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "33",
+      "unit_price": "139.71",
+      "amount": "4610.43"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "32",
+      "unit_price": "21.01",
+      "amount": "672.32"
+     },
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "20",
+      "unit_price": "6.58",
+      "amount": "131.60"
+     },
+     {
+      "description": "Steel drill bit set",
+      "quantity": "17",
+      "unit_price": "38.95",
+      "amount": "662.15"
+     },
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "12",
+      "unit_price": "11.71",
+      "amount": "140.52"
+     },
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "19",
+      "unit_price": "29.03",
+      "amount": "551.57"
+     }
+    ],
+    "subtotal": "6768.59",
+    "tax": "1286.03",
+    "total": "8054.62"
+   }
+  },
+  {
+   "file": "invoice-019.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 15.9,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Lotus Office Supply Demo JSC",
+    "vendor_tax_id": "0109876543",
+    "invoice_no": "HD00019",
+    "issue_date": "2026-05-01",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "40",
+      "unit_price": "6.75",
+      "amount": "270.00"
+     },
+     {
+      "description": "On-site support, hours",
+      "quantity": "11.5",
+      "unit_price": "72.12",
+      "amount": "829.38"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "9",
+      "unit_price": "21.31",
+      "amount": "191.79"
+     },
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "37",
+      "unit_price": "11.78",
+      "amount": "435.86"
+     }
+    ],
+    "subtotal": "1727.03",
+    "tax": "172.70",
+    "total": "1899.73"
+   }
+  },
+  {
+   "file": "invoice-021.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 10.2,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Kestrel Packaging Demo Pty",
+    "vendor_tax_id": "AU53004085616",
+    "invoice_no": "BH26021",
+    "issue_date": "2026-05-11",
+    "currency": "AUD",
+    "lines": [
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "18",
+      "unit_price": "45.83",
+      "amount": "824.94"
+     },
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "38",
+      "unit_price": "139.96",
+      "amount": "5318.48"
+     }
+    ],
+    "subtotal": "6143.42",
+    "tax": "614.34",
+    "total": "6757.76"
+   }
+  },
+  {
+   "file": "invoice-022.pdf",
+   "scan": false,
+   "wrong_total": true,
+   "seconds": 16.6,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [
+    "subtotal + tax != total"
+   ],
+   "got": {
+    "vendor_name": "Alpen Druck Demo AG",
+    "vendor_tax_id": "ATU64938201",
+    "invoice_no": "RE-022/2026",
+    "issue_date": "2026-05-18",
+    "currency": "EUR",
+    "lines": [
+     {
+      "description": "On-site support, hours",
+      "quantity": "17.5",
+      "unit_price": "72.66",
+      "amount": "1271.55"
+     },
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "26",
+      "unit_price": "6.81",
+      "amount": "177.06"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "2",
+      "unit_price": "21.82",
+      "amount": "43.64"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "4",
+      "unit_price": "118.68",
+      "amount": "474.72"
+     }
+    ],
+    "subtotal": "1966.97",
+    "tax": "393.39",
+    "total": "2460.36"
+   }
+  },
+  {
+   "file": "invoice-023.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 15.6,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Mekong Print Demo Co",
+    "vendor_tax_id": "0312345678",
+    "invoice_no": "HD00023",
+    "issue_date": "2026-05-23",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "24",
+      "unit_price": "139.92",
+      "amount": "3358.08"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "20",
+      "unit_price": "21.56",
+      "amount": "431.20"
+     },
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "13",
+      "unit_price": "2.74",
+      "amount": "35.62"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "32",
+      "unit_price": "45.31",
+      "amount": "1449.92"
+     }
+    ],
+    "subtotal": "5274.82",
+    "tax": "421.99",
+    "total": "5696.81"
+   }
+  },
+  {
+   "file": "invoice-024.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 17.0,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Northwind Paper Demo Ltd",
+    "vendor_tax_id": "GB902174415",
+    "invoice_no": "INV-2026-1024",
+    "issue_date": "2026-06-01",
+    "currency": "GBP",
+    "lines": [
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "19",
+      "unit_price": "11.00",
+      "amount": "209.00"
+     },
+     {
+      "description": "Steel drill bit set",
+      "quantity": "19",
+      "unit_price": "38.33",
+      "amount": "728.27"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "8",
+      "unit_price": "64.15",
+      "amount": "513.20"
+     },
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "35",
+      "unit_price": "6.38",
+      "amount": "223.30"
+     },
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "21",
+      "unit_price": "29.60",
+      "amount": "621.60"
+     }
+    ],
+    "subtotal": "2295.37",
+    "tax": "459.07",
+    "total": "2754.44"
+   }
+  },
+  {
+   "file": "invoice-026.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 13.3,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Muster Werkzeug Demo GmbH",
+    "vendor_tax_id": "DE811907254",
+    "invoice_no": "RE-026/2026",
+    "issue_date": "2026-06-13",
+    "currency": "EUR",
+    "lines": [
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "22",
+      "unit_price": "139.01",
+      "amount": "3058.22"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "29",
+      "unit_price": "21.78",
+      "amount": "631.62"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "25",
+      "unit_price": "45.76",
+      "amount": "1144.00"
+     }
+    ],
+    "subtotal": "4833.84",
+    "tax": "918.43",
+    "total": "5752.27"
+   }
+  },
+  {
+   "file": "invoice-027.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 14.0,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Lotus Office Supply Demo JSC",
+    "vendor_tax_id": "0109876543",
+    "invoice_no": "HD00027",
+    "issue_date": "2026-06-16",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "8",
+      "unit_price": "2.97",
+      "amount": "23.76"
+     },
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "34",
+      "unit_price": "11.57",
+      "amount": "393.38"
+     },
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "34",
+      "unit_price": "139.39",
+      "amount": "4739.26"
+     }
+    ],
+    "subtotal": "5156.40",
+    "tax": "515.64",
+    "total": "5672.04"
+   }
+  },
+  {
+   "file": "invoice-028.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 11.3,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Cedar IT Services Demo Inc",
+    "vendor_tax_id": "US-82-1140077",
+    "invoice_no": "INV-2026-1028",
+    "issue_date": "2026-06-26",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "28",
+      "unit_price": "29.86",
+      "amount": "836.08"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "3",
+      "unit_price": "118.38",
+      "amount": "355.14"
+     }
+    ],
+    "subtotal": "1191.22",
+    "tax": "83.39",
+    "total": "1274.61"
+   }
+  },
+  {
+   "file": "invoice-029.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 22.7,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Kestrel Packaging Demo Pty",
+    "vendor_tax_id": "AU53004085616",
+    "invoice_no": "BH26029",
+    "issue_date": "2026-06-28",
+    "currency": "AUD",
+    "lines": [
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "14",
+      "unit_price": "139.35",
+      "amount": "1950.90"
+     },
+     {
+      "description": "Bubble wrap roll 50 m",
+      "quantity": "12",
+      "unit_price": "17.96",
+      "amount": "215.52"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "10",
+      "unit_price": "45.74",
+      "amount": "457.40"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "24",
+      "unit_price": "21.40",
+      "amount": "513.60"
+     },
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "16",
+      "unit_price": "29.02",
+      "amount": "464.32"
+     },
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "36",
+      "unit_price": "2.06",
+      "amount": "74.16"
+     }
+    ],
+    "subtotal": "3675.90",
+    "tax": "367.59",
+    "total": "4043.49"
+   }
+  },
+  {
+   "file": "invoice-031.pdf",
+   "scan": false,
+   "wrong_total": true,
+   "seconds": 21.0,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [
+    "subtotal + tax != total"
+   ],
+   "got": {
+    "vendor_name": "Mekong Print Demo Co",
+    "vendor_tax_id": "0312345678",
+    "invoice_no": "HD00031",
+    "issue_date": "2026-07-11",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "14",
+      "unit_price": "45.20",
+      "amount": "632.80"
+     },
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "30",
+      "unit_price": "11.15",
+      "amount": "334.50"
+     },
+     {
+      "description": "Steel drill bit set",
+      "quantity": "8",
+      "unit_price": "38.05",
+      "amount": "304.40"
+     },
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "30",
+      "unit_price": "6.58",
+      "amount": "197.40"
+     },
+     {
+      "description": "Bubble wrap roll 50 m",
+      "quantity": "28",
+      "unit_price": "17.06",
+      "amount": "477.68"
+     },
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "18",
+      "unit_price": "139.91",
+      "amount": "2518.38"
+     }
+    ],
+    "subtotal": "4465.16",
+    "tax": "357.21",
+    "total": "4922.37"
+   }
+  },
+  {
+   "file": "invoice-032.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 20.6,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Northwind Paper Demo Ltd",
+    "vendor_tax_id": "GB902174415",
+    "invoice_no": "INV-2026-1032",
+    "issue_date": "2026-07-20",
+    "currency": "GBP",
+    "lines": [
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "33",
+      "unit_price": "2.21",
+      "amount": "72.93"
+     },
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "17",
+      "unit_price": "11.35",
+      "amount": "192.95"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "6",
+      "unit_price": "118.30",
+      "amount": "709.80"
+     },
+     {
+      "description": "On-site support, hours",
+      "quantity": "40.5",
+      "unit_price": "72.01",
+      "amount": "2916.41"
+     },
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "9",
+      "unit_price": "29.16",
+      "amount": "262.44"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "20",
+      "unit_price": "45.42",
+      "amount": "908.40"
+     }
+    ],
+    "subtotal": "5062.93",
+    "tax": "1012.59",
+    "total": "6075.52"
+   }
+  },
+  {
+   "file": "invoice-033.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 10.3,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Blue Harbor Freight Demo LLC",
+    "vendor_tax_id": "US-47-3310982",
+    "invoice_no": "BH26033",
+    "issue_date": "2026-07-22",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "23",
+      "unit_price": "11.80",
+      "amount": "271.40"
+     },
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "3",
+      "unit_price": "139.77",
+      "amount": "419.31"
+     }
+    ],
+    "subtotal": "690.71",
+    "tax": "0.00",
+    "total": "690.71"
+   }
+  },
+  {
+   "file": "invoice-034.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 20.9,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Muster Werkzeug Demo GmbH",
+    "vendor_tax_id": "DE811907254",
+    "invoice_no": "RE-034/2026",
+    "issue_date": "2026-07-29",
+    "currency": "EUR",
+    "lines": [
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "1",
+      "unit_price": "11.37",
+      "amount": "11.37"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "40",
+      "unit_price": "118.00",
+      "amount": "4720.00"
+     },
+     {
+      "description": "On-site support, hours",
+      "quantity": "27.5",
+      "unit_price": "72.41",
+      "amount": "1991.28"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "12",
+      "unit_price": "21.16",
+      "amount": "253.92"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "32",
+      "unit_price": "64.18",
+      "amount": "2053.76"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "4",
+      "unit_price": "45.92",
+      "amount": "183.68"
+     }
+    ],
+    "subtotal": "9214.01",
+    "tax": "1750.66",
+    "total": "10964.67"
+   }
+  },
+  {
+   "file": "invoice-036.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 21.5,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Cedar IT Services Demo Inc",
+    "vendor_tax_id": "US-82-1140077",
+    "invoice_no": "INV-2026-1036",
+    "issue_date": "2026-08-10",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Bubble wrap roll 50 m",
+      "quantity": "26",
+      "unit_price": "17.11",
+      "amount": "444.86"
+     },
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "7",
+      "unit_price": "2.18",
+      "amount": "15.26"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "30",
+      "unit_price": "21.75",
+      "amount": "652.50"
+     },
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "9",
+      "unit_price": "29.33",
+      "amount": "263.97"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "20",
+      "unit_price": "118.37",
+      "amount": "2367.40"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "23",
+      "unit_price": "45.68",
+      "amount": "1050.64"
+     }
+    ],
+    "subtotal": "4794.63",
+    "tax": "335.62",
+    "total": "5130.25"
+   }
+  },
+  {
+   "file": "invoice-037.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 10.8,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Kestrel Packaging Demo Pty",
+    "vendor_tax_id": "AU53004085616",
+    "invoice_no": "BH26037",
+    "issue_date": "2026-08-16",
+    "currency": "AUD",
+    "lines": [
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "21",
+      "unit_price": "2.00",
+      "amount": "42.00"
+     },
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "22",
+      "unit_price": "29.99",
+      "amount": "659.78"
+     }
+    ],
+    "subtotal": "701.78",
+    "tax": "70.18",
+    "total": "771.96"
+   }
+  },
+  {
+   "file": "invoice-038.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 20.8,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Alpen Druck Demo AG",
+    "vendor_tax_id": "ATU64938201",
+    "invoice_no": "RE-038/2026",
+    "issue_date": "2026-08-21",
+    "currency": "EUR",
+    "lines": [
+     {
+      "description": "On-site support, hours",
+      "quantity": "13.5",
+      "unit_price": "72.28",
+      "amount": "975.78"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "3",
+      "unit_price": "45.69",
+      "amount": "137.07"
+     },
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "2",
+      "unit_price": "2.83",
+      "amount": "5.66"
+     },
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "39",
+      "unit_price": "6.56",
+      "amount": "255.84"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "2",
+      "unit_price": "21.00",
+      "amount": "42.00"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "16",
+      "unit_price": "64.65",
+      "amount": "1034.40"
+     }
+    ],
+    "subtotal": "2450.75",
+    "tax": "490.15",
+    "total": "2940.90"
+   }
+  },
+  {
+   "file": "invoice-039.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 17.6,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Mekong Print Demo Co",
+    "vendor_tax_id": "0312345678",
+    "invoice_no": "HD00039",
+    "issue_date": "2026-08-27",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "21",
+      "unit_price": "139.90",
+      "amount": "2937.90"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "31",
+      "unit_price": "21.69",
+      "amount": "672.39"
+     },
+     {
+      "description": "On-site support, hours",
+      "quantity": "7.5",
+      "unit_price": "72.78",
+      "amount": "545.85"
+     },
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "23",
+      "unit_price": "11.44",
+      "amount": "263.12"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "23",
+      "unit_price": "118.47",
+      "amount": "2724.81"
+     }
+    ],
+    "subtotal": "7144.07",
+    "tax": "571.53",
+    "total": "7715.60"
+   }
+  },
+  {
+   "file": "invoice-041.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 17.3,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Blue Harbor Freight Demo LLC",
+    "vendor_tax_id": "US-47-3310982",
+    "invoice_no": "BH26041",
+    "issue_date": "2026-09-09",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Steel drill bit set",
+      "quantity": "21",
+      "unit_price": "38.22",
+      "amount": "802.62"
+     },
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "16",
+      "unit_price": "29.35",
+      "amount": "469.60"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "3",
+      "unit_price": "21.65",
+      "amount": "64.95"
+     },
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "22",
+      "unit_price": "2.75",
+      "amount": "60.50"
+     },
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "24",
+      "unit_price": "139.37",
+      "amount": "3344.88"
+     }
+    ],
+    "subtotal": "4742.55",
+    "tax": "0.00",
+    "total": "4742.55"
+   }
+  },
+  {
+   "file": "invoice-042.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 13.4,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Muster Werkzeug Demo GmbH",
+    "vendor_tax_id": "DE811907254",
+    "invoice_no": "RE-042/2026",
+    "issue_date": "2026-09-14",
+    "currency": "EUR",
+    "lines": [
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "10",
+      "unit_price": "11.48",
+      "amount": "114.80"
+     },
+     {
+      "description": "On-site support, hours",
+      "quantity": "40.5",
+      "unit_price": "72.38",
+      "amount": "2931.39"
+     },
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "19",
+      "unit_price": "6.35",
+      "amount": "120.65"
+     }
+    ],
+    "subtotal": "3166.84",
+    "tax": "601.70",
+    "total": "3768.54"
+   }
+  },
+  {
+   "file": "invoice-043.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 18.8,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Lotus Office Supply Demo JSC",
+    "vendor_tax_id": "0109876543",
+    "invoice_no": "HD00043",
+    "issue_date": "2026-09-24",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "27",
+      "unit_price": "29.57",
+      "amount": "798.39"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "36",
+      "unit_price": "64.00",
+      "amount": "2304.00"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "8",
+      "unit_price": "21.87",
+      "amount": "174.96"
+     },
+     {
+      "description": "Bubble wrap roll 50 m",
+      "quantity": "32",
+      "unit_price": "17.63",
+      "amount": "564.16"
+     },
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "12",
+      "unit_price": "139.29",
+      "amount": "1671.48"
+     }
+    ],
+    "subtotal": "5512.99",
+    "tax": "551.30",
+    "total": "6064.29"
+   }
+  },
+  {
+   "file": "invoice-044.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 15.7,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Cedar IT Services Demo Inc",
+    "vendor_tax_id": "US-82-1140077",
+    "invoice_no": "INV-2026-1044",
+    "issue_date": "2026-09-30",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "14",
+      "unit_price": "139.19",
+      "amount": "1948.66"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "30",
+      "unit_price": "21.72",
+      "amount": "651.60"
+     },
+     {
+      "description": "On-site support, hours",
+      "quantity": "35.5",
+      "unit_price": "72.61",
+      "amount": "2577.66"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "28",
+      "unit_price": "118.35",
+      "amount": "3313.80"
+     }
+    ],
+    "subtotal": "8491.72",
+    "tax": "594.42",
+    "total": "9086.14"
+   }
+  },
+  {
+   "file": "invoice-046.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 18.2,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Alpen Druck Demo AG",
+    "vendor_tax_id": "ATU64938201",
+    "invoice_no": "RE-046/2026",
+    "issue_date": "2026-10-08",
+    "currency": "EUR",
+    "lines": [
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "16",
+      "unit_price": "11.65",
+      "amount": "186.40"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "6",
+      "unit_price": "21.60",
+      "amount": "129.60"
+     },
+     {
+      "description": "Bubble wrap roll 50 m",
+      "quantity": "5",
+      "unit_price": "17.86",
+      "amount": "89.30"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "17",
+      "unit_price": "64.33",
+      "amount": "1093.61"
+     },
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "29",
+      "unit_price": "2.38",
+      "amount": "69.02"
+     }
+    ],
+    "subtotal": "1567.93",
+    "tax": "313.59",
+    "total": "1881.52"
+   }
+  },
+  {
+   "file": "invoice-047.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 12.7,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Mekong Print Demo Co",
+    "vendor_tax_id": "0312345678",
+    "invoice_no": "HD00047",
+    "issue_date": "2026-10-18",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "16",
+      "unit_price": "45.67",
+      "amount": "730.72"
+     },
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "9",
+      "unit_price": "29.98",
+      "amount": "269.82"
+     },
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "2",
+      "unit_price": "2.68",
+      "amount": "5.36"
+     }
+    ],
+    "subtotal": "1005.90",
+    "tax": "80.47",
+    "total": "1086.37"
+   }
+  },
+  {
+   "file": "invoice-048.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 17.3,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Northwind Paper Demo Ltd",
+    "vendor_tax_id": "GB902174415",
+    "invoice_no": "INV-2026-1048",
+    "issue_date": "2026-10-20",
+    "currency": "GBP",
+    "lines": [
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "33",
+      "unit_price": "118.58",
+      "amount": "3913.14"
+     },
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "19",
+      "unit_price": "11.80",
+      "amount": "224.20"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "21",
+      "unit_price": "21.42",
+      "amount": "449.82"
+     },
+     {
+      "description": "Bubble wrap roll 50 m",
+      "quantity": "1",
+      "unit_price": "17.89",
+      "amount": "17.89"
+     },
+     {
+      "description": "Steel drill bit set",
+      "quantity": "20",
+      "unit_price": "38.19",
+      "amount": "763.80"
+     }
+    ],
+    "subtotal": "5368.85",
+    "tax": "1073.77",
+    "total": "6442.62"
+   }
+  },
+  {
+   "file": "invoice-049.pdf",
+   "scan": false,
+   "wrong_total": false,
+   "seconds": 17.3,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Blue Harbor Freight Demo LLC",
+    "vendor_tax_id": "US-47-3310982",
+    "invoice_no": "BH26049",
+    "issue_date": "2026-10-27",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "On-site support, hours",
+      "quantity": "12.5",
+      "unit_price": "72.69",
+      "amount": "908.63"
+     },
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "39",
+      "unit_price": "139.04",
+      "amount": "5422.56"
+     },
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "40",
+      "unit_price": "2.82",
+      "amount": "112.80"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "33",
+      "unit_price": "118.12",
+      "amount": "3897.96"
+     }
+    ],
+    "subtotal": "10341.95",
+    "tax": "0.00",
+    "total": "10341.95"
+   }
+  },
+  {
+   "file": "invoice-005.pdf",
+   "scan": true,
+   "wrong_total": false,
+   "seconds": 18.2,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Kestrel Packaging Demo Pty",
+    "vendor_tax_id": "AU53004085616",
+    "invoice_no": "BH26005",
+    "issue_date": "2026-02-08",
+    "currency": "AUD",
+    "lines": [
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "37",
+      "unit_price": "45.38",
+      "amount": "1679.06"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "34",
+      "unit_price": "118.63",
+      "amount": "4033.42"
+     },
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "22",
+      "unit_price": "11.93",
+      "amount": "262.46"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "29",
+      "unit_price": "64.36",
+      "amount": "1866.44"
+     }
+    ],
+    "subtotal": "7841.38",
+    "tax": "784.14",
+    "total": "8625.52"
+   }
+  },
+  {
+   "file": "invoice-010.pdf",
+   "scan": true,
+   "wrong_total": false,
+   "seconds": 8.3,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Muster Werkzeug Demo GmbH",
+    "vendor_tax_id": "DE811907254",
+    "invoice_no": "RE-010/2026",
+    "issue_date": "2026-03-09",
+    "currency": "EUR",
+    "lines": [
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "3",
+      "unit_price": "2.66",
+      "amount": "7.98"
+     },
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "33",
+      "unit_price": "139.45",
+      "amount": "4601.85"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "29",
+      "unit_price": "21.73",
+      "amount": "630.17"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "21",
+      "unit_price": "118.36",
+      "amount": "2485.56"
+     },
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "26",
+      "unit_price": "6.13",
+      "amount": "159.38"
+     }
+    ],
+    "subtotal": "7884.94",
+    "tax": "1498.14",
+    "total": "9383.08"
+   }
+  },
+  {
+   "file": "invoice-015.pdf",
+   "scan": true,
+   "wrong_total": false,
+   "seconds": 6.7,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": false,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [
+    "vendor tax ID is our own tax ID, not the vendor's"
+   ],
+   "got": {
+    "vendor_name": "Mekong Print Demo Co",
+    "vendor_tax_id": "99-0000001",
+    "invoice_no": "HD00015",
+    "issue_date": "2026-04-05",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "40",
+      "unit_price": "64.38",
+      "amount": "2575.20"
+     },
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "13",
+      "unit_price": "2.50",
+      "amount": "32.50"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "35",
+      "unit_price": "45.93",
+      "amount": "1607.55"
+     }
+    ],
+    "subtotal": "4215.25",
+    "tax": "337.22",
+    "total": "4552.47"
+   }
+  },
+  {
+   "file": "invoice-020.pdf",
+   "scan": true,
+   "wrong_total": false,
+   "seconds": 9.1,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Cedar IT Services Demo Inc",
+    "vendor_tax_id": "US-82-1140077",
+    "invoice_no": "INV-2026-1020",
+    "issue_date": "2026-05-06",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "34",
+      "unit_price": "118.02",
+      "amount": "4012.68"
+     },
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "12",
+      "unit_price": "11.50",
+      "amount": "138.00"
+     },
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "2",
+      "unit_price": "29.42",
+      "amount": "58.84"
+     },
+     {
+      "description": "Network cable Cat6, 5 m",
+      "quantity": "17",
+      "unit_price": "6.97",
+      "amount": "118.49"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "23",
+      "unit_price": "45.50",
+      "amount": "1046.50"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "30",
+      "unit_price": "21.15",
+      "amount": "634.50"
+     }
+    ],
+    "subtotal": "6009.01",
+    "tax": "420.63",
+    "total": "6429.64"
+   }
+  },
+  {
+   "file": "invoice-025.pdf",
+   "scan": true,
+   "wrong_total": false,
+   "seconds": 8.2,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Blue Harbor Freight Demo LLC",
+    "vendor_tax_id": "US-47-3310982",
+    "invoice_no": "BH26025",
+    "issue_date": "2026-06-05",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Bubble wrap roll 50 m",
+      "quantity": "36",
+      "unit_price": "17.25",
+      "amount": "621.00"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "35",
+      "unit_price": "64.38",
+      "amount": "2253.30"
+     },
+     {
+      "description": "Steel drill bit set",
+      "quantity": "13",
+      "unit_price": "38.89",
+      "amount": "505.57"
+     },
+     {
+      "description": "Poster print A2, matte",
+      "quantity": "2",
+      "unit_price": "11.33",
+      "amount": "22.66"
+     },
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "12",
+      "unit_price": "29.94",
+      "amount": "359.28"
+     }
+    ],
+    "subtotal": "3761.81",
+    "tax": "0.00",
+    "total": "3761.81"
+   }
+  },
+  {
+   "file": "invoice-030.pdf",
+   "scan": true,
+   "wrong_total": false,
+   "seconds": 7.6,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Alpen Druck Demo AG",
+    "vendor_tax_id": "ATU64938201",
+    "invoice_no": "RE-030/2026",
+    "issue_date": "2026-07-08",
+    "currency": "EUR",
+    "lines": [
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "40",
+      "unit_price": "118.83",
+      "amount": "4753.20"
+     },
+     {
+      "description": "Bubble wrap roll 50 m",
+      "quantity": "20",
+      "unit_price": "17.59",
+      "amount": "351.80"
+     },
+     {
+      "description": "On-site support, hours",
+      "quantity": "24.5",
+      "unit_price": "72.50",
+      "amount": "1776.25"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "2",
+      "unit_price": "64.98",
+      "amount": "129.96"
+     }
+    ],
+    "subtotal": "7011.21",
+    "tax": "1402.24",
+    "total": "8413.45"
+   }
+  },
+  {
+   "file": "invoice-035.pdf",
+   "scan": true,
+   "wrong_total": false,
+   "seconds": 8.9,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": false,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [
+    "vendor tax ID is our own tax ID, not the vendor's"
+   ],
+   "got": {
+    "vendor_name": "Lotus Office Supply Demo JSC",
+    "vendor_tax_id": "99-0000001",
+    "invoice_no": "HD00035",
+    "issue_date": "2026-08-06",
+    "currency": "USD",
+    "lines": [
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "28",
+      "unit_price": "139.54",
+      "amount": "3907.12"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "38",
+      "unit_price": "45.92",
+      "amount": "1744.96"
+     },
+     {
+      "description": "Bubble wrap roll 50 m",
+      "quantity": "32",
+      "unit_price": "17.85",
+      "amount": "571.20"
+     },
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "26",
+      "unit_price": "2.89",
+      "amount": "75.14"
+     },
+     {
+      "description": "Business cards, set of 250",
+      "quantity": "5",
+      "unit_price": "29.88",
+      "amount": "149.40"
+     },
+     {
+      "description": "Laser toner cartridge, black",
+      "quantity": "20",
+      "unit_price": "64.39",
+      "amount": "1287.80"
+     }
+    ],
+    "subtotal": "7735.62",
+    "tax": "773.56",
+    "total": "8509.18"
+   }
+  },
+  {
+   "file": "invoice-040.pdf",
+   "scan": true,
+   "wrong_total": false,
+   "seconds": 7.0,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Northwind Paper Demo Ltd",
+    "vendor_tax_id": "GB902174415",
+    "invoice_no": "INV-2026-1040",
+    "issue_date": "2026-09-06",
+    "currency": "GBP",
+    "lines": [
+     {
+      "description": "Steel drill bit set",
+      "quantity": "37",
+      "unit_price": "38.47",
+      "amount": "1423.39"
+     },
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "38",
+      "unit_price": "2.50",
+      "amount": "95.00"
+     },
+     {
+      "description": "Customs paperwork fee",
+      "quantity": "33",
+      "unit_price": "45.13",
+      "amount": "1489.29"
+     }
+    ],
+    "subtotal": "3007.68",
+    "tax": "601.54",
+    "total": "3609.22"
+   }
+  },
+  {
+   "file": "invoice-045.pdf",
+   "scan": true,
+   "wrong_total": true,
+   "seconds": 8.3,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [
+    "subtotal + tax != total"
+   ],
+   "got": {
+    "vendor_name": "Kestrel Packaging Demo Pty",
+    "vendor_tax_id": "AU53004085616",
+    "invoice_no": "BH26045",
+    "issue_date": "2026-10-02",
+    "currency": "AUD",
+    "lines": [
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "2",
+      "unit_price": "21.19",
+      "amount": "42.38"
+     },
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "6",
+      "unit_price": "2.47",
+      "amount": "14.82"
+     },
+     {
+      "description": "Shipping, zone 2, per pallet",
+      "quantity": "34",
+      "unit_price": "118.41",
+      "amount": "4025.94"
+     },
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "6",
+      "unit_price": "139.86",
+      "amount": "839.16"
+     },
+     {
+      "description": "Steel drill bit set",
+      "quantity": "32",
+      "unit_price": "38.79",
+      "amount": "1241.28"
+     }
+    ],
+    "subtotal": "6163.58",
+    "tax": "616.36",
+    "total": "6780.84"
+   }
+  },
+  {
+   "file": "invoice-050.pdf",
+   "scan": true,
+   "wrong_total": false,
+   "seconds": 7.0,
+   "fields": {
+    "vendor_name": true,
+    "vendor_tax_id": true,
+    "invoice_no": true,
+    "issue_date": true,
+    "currency": true,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "lines: all numbers": true,
+    "lines: all descriptions": true
+   },
+   "reasons": [],
+   "got": {
+    "vendor_name": "Muster Werkzeug Demo GmbH",
+    "vendor_tax_id": "DE811907254",
+    "invoice_no": "RE-050/2026",
+    "issue_date": "2026-11-03",
+    "currency": "EUR",
+    "lines": [
+     {
+      "description": "Office chair, mesh back",
+      "quantity": "16",
+      "unit_price": "139.24",
+      "amount": "2227.84"
+     },
+     {
+      "description": "A4 copy paper, 80 gsm, box",
+      "quantity": "30",
+      "unit_price": "21.32",
+      "amount": "639.60"
+     },
+     {
+      "description": "Corrugated carton 40x30x30",
+      "quantity": "18",
+      "unit_price": "2.27",
+      "amount": "40.86"
+     }
+    ],
+    "subtotal": "2908.30",
+    "tax": "552.58",
+    "total": "3460.88"
+   }
+  }
+ ]
+}

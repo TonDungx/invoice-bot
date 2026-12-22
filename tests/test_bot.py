@@ -1,11 +1,12 @@
 """Real Chrome against the real demo portal, with faults queued on purpose."""
+import json
 from datetime import date
+from pathlib import Path
 
 import httpx
 import pytest
 
 from bot.runner import LoginRejected, PortalError, run_portal
-from pathlib import Path
 
 pytestmark = pytest.mark.browser
 CONFIG = Path("bot/configs/portal-a.json")
@@ -51,6 +52,17 @@ def test_wrong_password_is_not_retried(portal, tmp_path, monkeypatch):
     with pytest.raises(LoginRejected):
         run_portal(CONFIG, *PERIOD, tmp_path, log.append)
     assert not any("try 2" in line for line in log)
+
+
+def test_changed_layout_stops_with_evidence(portal, tmp_path, monkeypatch):
+    monkeypatch.setattr("bot.runner.WAIT_SECONDS", 1)
+    config = json.loads(CONFIG.read_text("utf-8"))
+    config["list"]["row"] = ".renamed-by-the-portal"
+    changed = tmp_path / "changed.json"
+    changed.write_text(json.dumps(config), encoding="utf-8")
+    with pytest.raises(PortalError, match="layout changed"):
+        run_portal(changed, *PERIOD, tmp_path)
+    assert list((tmp_path / "errors").glob("*.png"))
 
 
 def test_empty_period_is_not_an_error(portal, tmp_path):
