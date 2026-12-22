@@ -20,6 +20,6 @@ th{background:#d5deea}form{margin-bottom:14px}nav{margin-top:14px}
     {% endfor %}</tbody>
   </table>
   {% else %}<p class="no-results">No invoices in this period.</p>{% endif %}
-  <nav>Page {{ page }} - {{ count }} invoices {% if more %}<a rel="next" href="/invoices?from={{ start }}&amp;to={{ end }}&amp;page={{ page + 1 }}">Next page</a>{% endif %}</nav>
+  <nav>Page {{ page }} - <span class="count">{{ count }}</span> invoices {% if more %}<a rel="next" href="/invoices?from={{ start }}&amp;to={{ end }}&amp;page={{ page + 1 }}">Next page</a>{% endif %}</nav>
 </main>
 </html>

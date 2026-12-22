@@ -13,6 +13,7 @@
     "row": "table tbody tr",
     "empty": ".no-results",
     "download": "a.pdf",
-    "next": "a[rel=next]"
+    "next": "a[rel=next]",
+    "count": "nav .count"
   }
 }

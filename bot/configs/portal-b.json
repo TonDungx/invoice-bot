@@ -13,6 +13,7 @@
     "row": ".card",
     "empty": "#empty",
     "download": "a[data-kind=invoice]",
-    "next": "a.older"
+    "next": "a.older",
+    "count": "#found"
   }
 }

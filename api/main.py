@@ -4,13 +4,15 @@ from typing import Annotated, Literal
 
 import psycopg
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Response
-from pydantic import BaseModel, StringConstraints, ValidationError
+from fastapi import FastAPI, Header, HTTPException, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import AfterValidator, BaseModel, StringConstraints, ValidationError
 import pypdfium2
 
 from api import store
 from extract.llm import page_png
-from extract.validate import Invoice
+from extract.validate import Invoice, storable
 
 load_dotenv()
 
@@ -26,14 +28,34 @@ Status = Literal["ready", "needs_review", "approved", "rejected"]
 
 
 class Approval(BaseModel):
-    approved_by: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+    approved_by: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80), AfterValidator(storable)]
+
+
+# xmin is PostgreSQL's own row version: it changes with every update. The header is required, and a
+# page on another site cannot send it without a CORS preflight, which this API never allows.
+Version = Annotated[str, Header(alias="If-Match")]
 
 
 def find(db, invoice_id: int):
-    row = db.execute("select * from invoices where id = %s for update", (invoice_id,)).fetchone()
+    row = db.execute("select *, xmin::text as version from invoices where id = %s", (invoice_id,)).fetchone()
     if not row:
         raise HTTPException(404, "Invoice not found")
     return row
+
+
+def lock(db, invoice_id: int, version: str):
+    """Lock the row for a change, unless it changed after the person opened it."""
+    db.execute("select 1 from invoices where id = %s for update", (invoice_id,))
+    row = find(db, invoice_id)
+    if row["version"] != version:
+        raise HTTPException(409, "Someone changed this invoice after you opened it")
+    return row
+
+
+@app.exception_handler(RequestValidationError)
+def invalid(request, exc):
+    # Without the input: it can hold characters that cannot be sent back as JSON.
+    return JSONResponse({"detail": [{"loc": e["loc"], "msg": e["msg"]} for e in exc.errors()]}, 422)
 
 
 @app.get("/api/health")
@@ -46,7 +68,7 @@ def list_invoices():
     # ponytail: returns every row, add paging when there are thousands
     with store.connect() as db:
         return db.execute(
-            """select id, status, reasons, invoice_no, data->>'vendor_name' as vendor_name, data->>'total' as total,
+            """select id, xmin::text as version, status, reasons, invoice_no, data->>'vendor_name' as vendor_name, data->>'total' as total,
                       data->>'currency' as currency, data->>'issue_date' as issue_date
                from invoices order by id desc""").fetchall()
 
@@ -93,22 +115,25 @@ def get_page(invoice_id: int, page: int):
 
 
 @app.put("/api/invoices/{invoice_id}")
-def correct(invoice_id: int, inv: Invoice):
+def correct(invoice_id: int, inv: Invoice, version: Version):
     """Save a person's corrections and run the same checks again."""
-    status, reasons = store.judge(inv)
     with store.connect() as db:
-        if find(db, invoice_id)["status"] == "approved":
+        row = lock(db, invoice_id, version)
+        if row["status"] == "approved":
             raise HTTPException(409, "Approved invoices cannot be edited")
+        status, reasons = store.judge(inv, also=store.same_invoice(db, inv, row["file_sha256"]))
         db.execute("""update invoices set data = %s, vendor_tax_id = %s, invoice_no = %s, status = %s, reasons = %s where id = %s""",
                    (inv.model_dump_json(), inv.vendor_tax_id.strip(), inv.invoice_no.strip(), status, reasons, invoice_id))
     return {"status": status, "reasons": reasons}
 
 
 @app.post("/api/invoices/{invoice_id}/approve")
-def approve(invoice_id: int, body: Approval):
+def approve(invoice_id: int, body: Approval, version: Version):
     try:
         with store.connect() as db:
-            row = find(db, invoice_id)
+            row = lock(db, invoice_id, version)
+            if row["status"] == "approved":
+                raise HTTPException(409, f"Already approved by {row['approved_by']}")
             try:
                 inv = Invoice.model_validate(row["data"])
             except ValidationError:
@@ -122,8 +147,8 @@ def approve(invoice_id: int, body: Approval):
 
 
 @app.post("/api/invoices/{invoice_id}/reject")
-def reject(invoice_id: int):
+def reject(invoice_id: int, version: Version):
     with store.connect() as db:
-        find(db, invoice_id)
+        lock(db, invoice_id, version)
         db.execute("update invoices set status = 'rejected', approved_by = null where id = %s", (invoice_id,))
     return {"status": "rejected"}

@@ -7,6 +7,7 @@
 import argparse
 import json
 import platform
+import sys
 import time
 from datetime import date
 from pathlib import Path
@@ -32,6 +33,7 @@ def compare(got: Invoice | None, want: Invoice):
 
 def main():
     load_dotenv()
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int)
     parser.add_argument("--scans", action="store_true", help="only the scans")
@@ -68,12 +70,16 @@ def main():
     lines.append("| every field correct | " + " | ".join(f"{sum(all(r['fields'].values()) for r in g)}/{len(g)}" for g in groups.values()) + " |")
     lines.append("| seconds per invoice, median (mean) | " + " | ".join(f"{median(r['seconds'] for r in g):.1f} ({mean(r['seconds'] for r in g):.1f})" for g in groups.values()) + " |")
     wrong = [r for r in rows if r["wrong_total"]]
-    good = [r for r in rows if not r["wrong_total"]]
-    missed = [r["file"] for r in good if not all(r["fields"].values()) and not r["reasons"]]
+    text = [r for r in rows if not r["scan"] and not r["wrong_total"]]
+    misread = [r for r in rows if not all(r["fields"].values())]
+    silent = [r["file"] for r in misread if r["scan"] and r["reasons"] == [llm.SCAN_REASON]]
+    ready = [r["file"] for r in misread if not r["reasons"]]
     summary = "\n".join([*lines, "",
         f"- Invoices with a wrong printed total sent to review: {sum(bool(r['reasons']) for r in wrong)}/{len(wrong)}",
-        f"- Correct invoices sent to review because of a misread: {sum(bool(r['reasons']) for r in good)}/{len(good)}",
-        f"- Misread but not caught by the checks: {len(missed)} {missed or ''}"])
+        f"- Correct text invoices sent to review anyway: {sum(bool(r['reasons']) for r in text)}/{len(text)}",
+        f"- Scans sent to review (all of them, by rule): {sum(bool(r['reasons']) for r in rows if r['scan'])}/{sum(r['scan'] for r in rows)}",
+        f"- Misread invoices marked ready: {len(ready)} {ready or ''}",
+        f"- Misread scans where only the rule for scans asks for a person: {len(silent)} {silent or ''}"]).replace(" \n", "\n").rstrip()
     print("\n" + summary)
     if not args.limit and not args.scans:
         Path(f"eval/{args.name}.json").write_text(json.dumps({"date": date.today().isoformat(), "models": llm.models(),

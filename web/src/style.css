@@ -45,6 +45,9 @@ h2 { font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
 .status.needs_review, .status.rejected { background: var(--flag-bg); color: var(--flag); }
 .alert { background: var(--flag-bg); color: var(--flag); padding: 10px 14px; margin: 0 0 14px; border-radius: 4px; }
 
+.stale { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.stale .button { flex: none; }
+
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .fields { display: grid; grid-template-columns: 1fr 1fr 90px; gap: 12px; margin-bottom: 18px; }
 .vendor_name { grid-column: 1 / -1; }

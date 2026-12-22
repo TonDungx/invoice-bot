@@ -15,5 +15,5 @@ header{background:#22553c;color:#fff;padding:22px 32px;font-size:22px}
   <strong>{{ r.invoice.invoice_no }}</strong><br><a data-kind="invoice" href="/documents/{{ r.file[8:11]|int }}/file">Get PDF</a></article>
 {% endfor %}</div>
 {% else %}<p id="empty">Nothing here.</p>{% endif %}
-<footer>{{ count }} documents. {% if more %}<a class="older" href="/documents?start={{ start }}&amp;end={{ end }}&amp;p={{ p + 1 }}">Show more</a>{% endif %}</footer>
+<footer><b id="found">{{ count }}</b> documents. {% if more %}<a class="older" href="/documents?start={{ start }}&amp;end={{ end }}&amp;p={{ p + 1 }}">Show more</a>{% endif %}</footer>
 </html>

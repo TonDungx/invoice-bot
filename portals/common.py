@@ -4,6 +4,7 @@ import os
 import random
 import secrets
 import time
+from collections import defaultdict, deque
 from datetime import date
 from pathlib import Path
 
@@ -22,27 +23,30 @@ class LoginRequired(Exception):
 class Chaos:
     """Random slowness, HTTP 500 and expired sessions, plus faults queued by the tests.
 
-    After two faults in a row the next few requests are clean, so a bot that
-    tries three times can always get through.
+    One client gets at most two faults in any 12 requests in a row, so a bot that tries every
+    step three times always gets through. Why 12: a fault spoils one try, and one try to sign in
+    is 3 requests (form, submit, landing page). The longest step is an expired session, then a
+    failed sign-in, a good sign-in and the page again: 1 + 3 + 3 + 1 = 8 requests. Three tries to
+    sign in are 9.
     """
+    WINDOW, MAX_FAULTS = 12, 2
 
     def __init__(self, enabled):
         self.enabled, self.rng = enabled, random.Random()
-        self.queue, self.streak, self.calm = [], 0, 0
+        self.queue = []
+        self.recent = defaultdict(lambda: deque(maxlen=self.WINDOW - 1))  # client -> was each request a fault?
 
-    def next_fault(self):
+    def next_fault(self, client=""):
         if self.queue:
             return self.queue.pop(0)
         if not self.enabled:
             return None
         time.sleep(self.rng.uniform(0, 0.8))
-        if self.calm:
-            self.calm -= 1
-            return None
+        recent = self.recent[client]
         fault = self.rng.choices([None, "500", "expire"], [80, 14, 6])[0]
-        self.streak = self.streak + 1 if fault else 0
-        if self.streak == 2:
-            self.streak, self.calm = 0, 5
+        if sum(recent) >= self.MAX_FAULTS:
+            fault = None
+        recent.append(fault is not None)
         return fault
 
 
@@ -56,11 +60,11 @@ def create_portal(letter, login_path):
     async def faults(request: Request, call_next):
         if request.url.path in ("/healthz", "/_faults", "/favicon.ico"):
             return await call_next(request)
-        fault = await run_in_threadpool(app.state.chaos.next_fault)
+        fault = await run_in_threadpool(app.state.chaos.next_fault, request.client.host)
         if fault == "500":
             return HTMLResponse("<h1>500 Internal Server Error</h1><p>Simulated fault.</p>", 500)
         if fault == "expire":
-            app.state.sessions.clear()
+            app.state.sessions.discard(request.cookies.get("session"))
         return await call_next(request)
 
     @app.exception_handler(LoginRequired)

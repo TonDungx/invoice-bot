@@ -1,4 +1,5 @@
 """Selenium bot: sign in to one portal, walk the invoice list, save new PDFs."""
+import hashlib
 import json
 import os
 import re
@@ -35,8 +36,15 @@ class SessionExpired(Temporary):
 
 
 def load_config(path: Path) -> dict:
-    text = re.sub(r"\$\{(\w+)\}", lambda m: os.environ[m[1]], path.read_text("utf-8"))
-    return json.loads(text)
+    """Fill in ${VARIABLES} and check that the sign-in variables are set."""
+    def variable(name):
+        if not os.environ.get(name):
+            raise PortalError(f"{path.name}: the environment variable {name} is not set")
+        return os.environ[name]
+    config = json.loads(re.sub(r"\$\{(\w+)\}", lambda m: variable(m[1]), path.read_text("utf-8")))
+    variable(config["login"]["user_env"])
+    variable(config["login"]["password_env"])
+    return config
 
 
 def make_driver():
@@ -107,7 +115,7 @@ class Portal:
             raise Temporary("still on the login page")
 
     def open_list(self, url):
-        """Return (download links, next page url)."""
+        """Return (download links, next page url, number of invoices the portal says it has)."""
         cfg = self.config["list"]
         self.driver.get(url)
         self.check_status()
@@ -120,7 +128,11 @@ class Portal:
         rows = self.driver.find_elements(By.CSS_SELECTOR, cfg["row"])
         links = [row.find_element(By.CSS_SELECTOR, cfg["download"]).get_attribute("href") for row in rows]
         following = self.driver.find_elements(By.CSS_SELECTOR, cfg["next"])
-        return links, following[0].get_attribute("href") if following else None
+        count = self.driver.find_elements(By.CSS_SELECTOR, cfg["count"])
+        digits = re.sub(r"\D", "", count[0].text) if count else ""
+        if not digits:
+            raise Temporary("the number of invoices is not on the page, has the page layout changed?")
+        return links, following[0].get_attribute("href") if following else None, int(digits)
 
     def download(self, url, target: Path):
         """Fetch with the browser's session cookies: unlike a click, this shows the HTTP status."""
@@ -139,23 +151,40 @@ class Portal:
         part.replace(target)  # a crash never leaves half a PDF behind
 
     def run(self, start: date, end: date):
-        """Returns (new files, skipped files)."""
+        """Returns (new files, skipped files). Raises PortalError at the end when some files failed."""
         try:
             self.login()
             new = skipped = 0
+            seen, pages, failed = set(), set(), []
             url = self.config["list"]["url"].replace("{from}", start.isoformat()).replace("{to}", end.isoformat())
             while url:
-                links, following = self.attempt("invoice list", lambda: self.open_list(url))
+                pages.add(url)
+                links, following, count = self.attempt("invoice list", lambda: self.open_list(url))
                 for link in links:
-                    # ponytail: the link identifies the file; a portal that replaces a PDF behind the same link needs a hash check
-                    target = self.inbox / (re.sub(r"\W+", "-", urlsplit(link).path).strip("-") + ".pdf")
+                    seen.add(link)
+                    target = self.inbox / file_name(link)
                     if target.exists():
                         skipped += 1
                         continue
-                    self.attempt(f"download {target.name}", lambda: self.download(link, target))
+                    try:
+                        self.attempt(f"download {target.name}", lambda: self.download(link, target))
+                    except LoginRejected:
+                        raise
+                    except PortalError as e:
+                        # One bad file must not block the others. If the whole portal is down, this raises and stops.
+                        self.attempt("invoice list", lambda: self.open_list(url))
+                        failed.append(str(e))
+                        continue
                     new += 1
                     self.log(f"  {self.config['name']}: saved {target.name}")
+                if following in pages:
+                    raise PortalError("the next-page link leads back to a page that was already read")
                 url = following
+            if len(seen) != count:
+                raise PortalError(f"the portal lists {count} invoices but the bot found {len(seen)}, has the page layout changed?"
+                                  f" ({new} new files were saved)")
+            if failed:
+                raise PortalError(f"{len(failed)} files failed, {new} new files were saved: {'; '.join(failed)}")
             return new, skipped
         except (PortalError, WebDriverException) as e:
             self.save_evidence()
@@ -172,9 +201,21 @@ class Portal:
             self.log(f"  {self.config['name']}: could not save evidence ({type(e).__name__})")
 
 
+def file_name(link: str) -> str:
+    """One name per link. The hash keeps ?id=1 and ?id=2 apart."""
+    # ponytail: the link identifies the file; a portal that replaces a PDF behind the same link needs a hash check
+    parts = urlsplit(link)
+    key = f"{parts.path}?{parts.query}"
+    return f"{re.sub(r'[^A-Za-z0-9]+', '-', key).strip('-')[:60]}-{hashlib.sha256(key.encode()).hexdigest()[:8]}.pdf"
+
+
 def run_portal(config_path: Path, start: date, end: date, data: Path, log=print):
-    driver = make_driver()
+    config = load_config(config_path)
     try:
-        return Portal(driver, load_config(config_path), data / "inbox", data / "errors", log).run(start, end)
+        driver = make_driver()
+    except WebDriverException as e:
+        raise PortalError(f"Chrome did not start: {str(e).splitlines()[0]}") from e
+    try:
+        return Portal(driver, config, data / "inbox", data / "errors", log).run(start, end)
     finally:
         driver.quit()

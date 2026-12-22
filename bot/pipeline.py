@@ -23,9 +23,13 @@ def log(message):
     print(message, flush=True)
 
 
-def extract_new(db, inbox: Path):
-    """Read every downloaded file that is not in the database yet, so a crashed run continues where it stopped."""
-    pending = {}
+def extract_new(db, inbox: Path) -> int:
+    """Read every downloaded file that is not in the database yet, so a crashed run continues where it stopped.
+
+    Returns how many files failed. They stay in the inbox for the next run and do not block the others.
+    Raises httpx.HTTPError when Ollama is down or a model is missing, because then every file would fail.
+    """
+    pending, failed = {}, 0
     for path in sorted(inbox.glob("*/*.pdf")):
         pdf = path.read_bytes()
         if not store.known(db, store.sha256(pdf)):
@@ -41,14 +45,24 @@ def extract_new(db, inbox: Path):
         for n, (path, pdf) in enumerate(sorted(pending.items(), key=scan_last), 1):
             started, inv, error = time.perf_counter(), None, ""
             try:
-                inv = llm.read_pdf(pdf)
-            except llm.ExtractError as e:
-                error = str(e)
-            status = store.add(db, pdf, inv, error) or "duplicate file"
+                try:
+                    inv = llm.read_pdf(pdf)
+                except llm.ExtractError as e:
+                    error = str(e)
+                status = store.add(db, pdf, inv, error) or "duplicate file"
+            except Exception as e:
+                if isinstance(e, httpx.HTTPStatusError) and e.response.status_code == 404:
+                    raise  # the model is not installed
+                if isinstance(e, httpx.HTTPError):
+                    llm.ping()
+                db.rollback()
+                failed += 1
+                status = f"FAILED, stays in the inbox ({type(e).__name__}: {e})"
             log(f"  [{n}/{len(pending)}] {path.parent.name}/{path.name}: {status} ({time.perf_counter() - started:.1f}s)")
     finally:
         if pending:
             llm.unload()
+    return failed
 
 
 def run_once(args) -> bool:
@@ -64,15 +78,23 @@ def run_once(args) -> bool:
             ok = False
     with store.connect() as db:
         try:
-            extract_new(db, data / "inbox")
+            failed = extract_new(db, data / "inbox")
+            if failed:
+                log(f"  FAILED: {failed} files could not be processed")
+                ok = False
         except httpx.HTTPError as e:
-            log(f"  FAILED: Ollama is not available ({type(e).__name__}: {e}). Files stay in the inbox for the next run.")
+            log(f"  FAILED: Ollama is not running or a model is missing ({type(e).__name__}: {e}). Files stay in the inbox for the next run.")
             ok = False
         db.rollback()
         counts = {r["status"]: r["n"] for r in db.execute("select status, count(*) as n from invoices group by 1 order by 1")}
-        args.csv.parent.mkdir(parents=True, exist_ok=True)
-        args.csv.write_text(store.csv_text(db, ["ready", "approved"]), encoding="utf-8-sig", newline="")
-        log(f"Database: {counts}\nCSV with ready and approved invoices: {args.csv}")
+        log(f"Database: {counts}")
+        try:
+            args.csv.parent.mkdir(parents=True, exist_ok=True)
+            args.csv.write_text(store.csv_text(db, ["ready", "approved"]), encoding="utf-8-sig", newline="")
+            log(f"CSV with ready and approved invoices: {args.csv}")
+        except OSError as e:
+            log(f"  FAILED: cannot write {args.csv} ({e.strerror}). Is it open in Excel?")
+            ok = False
         for row in db.execute("select invoice_no, reasons from invoices where status = 'needs_review' order by id"):
             log(f"  needs_review {row['invoice_no']}: {'; '.join(row['reasons'])}")
     return ok
@@ -80,6 +102,7 @@ def run_once(args) -> bool:
 
 def main():
     load_dotenv()
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows uses a legacy code page when output goes to a file
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--from", dest="start", type=date.fromisoformat, default=date(2026, 1, 1))
     parser.add_argument("--to", dest="end", type=date.fromisoformat, help="default: today")

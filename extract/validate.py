@@ -1,27 +1,45 @@
 """The invoice schema and the arithmetic checks. The LLM only reads; this file decides."""
 from datetime import date
 from decimal import Decimal
+from typing import Annotated
 
-from pydantic import BaseModel
+from pydantic import AfterValidator, BaseModel
+
+
+def storable(text: str) -> str:
+    """PostgreSQL cannot store NUL or half of a surrogate pair."""
+    if "\0" in text or any("\ud800" <= c <= "\udfff" for c in text):
+        raise ValueError("contains a character that cannot be stored")
+    return text
+
+
+def plausible(number: Decimal) -> Decimal:
+    if number.adjusted() >= 12 or number.as_tuple().exponent < -10:  # abs() itself overflows on 1e9999999
+        raise ValueError("number is out of range")
+    return number
+
+
+Text = Annotated[str, AfterValidator(storable)]
+Number = Annotated[Decimal, AfterValidator(plausible)]
 
 
 class Line(BaseModel):
-    description: str
-    quantity: Decimal
-    unit_price: Decimal
-    amount: Decimal
+    description: Text
+    quantity: Number
+    unit_price: Number
+    amount: Number
 
 
 class Invoice(BaseModel):
-    vendor_name: str
-    vendor_tax_id: str
-    invoice_no: str
+    vendor_name: Text
+    vendor_tax_id: Text
+    invoice_no: Text
     issue_date: date
-    currency: str
+    currency: Text
     lines: list[Line]
-    subtotal: Decimal
-    tax: Decimal
-    total: Decimal
+    subtotal: Number
+    tax: Number
+    total: Number
 
 
 def problems(inv: Invoice, today: date, tolerance: Decimal = Decimal("0.01")) -> list[str]:

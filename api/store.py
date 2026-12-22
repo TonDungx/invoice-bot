@@ -42,7 +42,7 @@ def known(db, sha: str) -> bool:
     return db.execute("select 1 from invoices where file_sha256 = %s", (sha,)).fetchone() is not None
 
 
-def judge(inv: Invoice | None, error: str = "", pdf: bytes = b""):
+def judge(inv: Invoice | None, error: str = "", pdf: bytes = b"", also=()):
     """Status and reasons. Pass the PDF when a model read it; a person's corrections need no such check."""
     reasons = problems(inv, date.today()) if inv else [f"could not read the document: {error}"]
     own_tax_id = os.environ.get("BUYER_TAX_ID", "").strip()
@@ -50,13 +50,26 @@ def judge(inv: Invoice | None, error: str = "", pdf: bytes = b""):
         reasons.append("vendor tax ID is our own tax ID, not the vendor's")
     if inv and pdf:
         reasons += not_printed(inv, pdf)
+    reasons += also
     return ("needs_review" if reasons else "ready"), reasons
+
+
+def same_invoice(db, inv: Invoice | None, sha: str) -> list[str]:
+    """A warning when another file has this vendor and number. Ignores case, spaces and punctuation, unlike the unique index."""
+    if not inv:
+        return []
+    row = db.execute(
+        r"""select id from invoices where file_sha256 <> %s and status <> 'rejected'
+              and lower(regexp_replace(vendor_tax_id, '\W|_', '', 'g')) = lower(regexp_replace(%s, '\W|_', '', 'g'))
+              and lower(regexp_replace(invoice_no, '\W|_', '', 'g')) = lower(regexp_replace(%s, '\W|_', '', 'g'))
+            order by id limit 1""", (sha, inv.vendor_tax_id, inv.invoice_no)).fetchone()
+    return [f"same vendor and invoice number as record {row['id']}"] if row else []
 
 
 def add(db, pdf: bytes, inv: Invoice | None, error: str = ""):
     """Store a new invoice. Returns its status, or None when this exact file is already there."""
     sha = sha256(pdf)
-    status, reasons = judge(inv, error, pdf)
+    status, reasons = judge(inv, error, pdf, same_invoice(db, inv, sha))
     path = pdf_path(sha)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(pdf)

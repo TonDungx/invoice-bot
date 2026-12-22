@@ -1,12 +1,15 @@
 """Real Chrome against the real demo portal, with faults queued on purpose."""
 import json
+import threading
 from datetime import date
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import httpx
 import pytest
 
 from bot.runner import LoginRejected, PortalError, run_portal
+from tests.test_chaos import Script
 
 pytestmark = pytest.mark.browser
 CONFIG = Path("bot/configs/portal-a.json")
@@ -67,3 +70,106 @@ def test_changed_layout_stops_with_evidence(portal, tmp_path, monkeypatch):
 
 def test_empty_period_is_not_an_error(portal, tmp_path):
     assert run_portal(CONFIG, date(2020, 1, 1), date(2020, 1, 2), tmp_path) == (0, 0)
+
+
+def test_worst_case_of_the_random_faults(portal, portal_a, tmp_path, monkeypatch):
+    """Form, submit and landing page each fail once in the same sign-in, if the portal lets them."""
+    chaos = portal_a[1].state.chaos
+    monkeypatch.setattr(chaos, "enabled", True)
+    monkeypatch.setattr(chaos, "rng", Script(["500", None, "500", None, None, "500"]))
+    log = []
+    new, _ = run_portal(CONFIG, *PERIOD, tmp_path, log.append)
+    assert new > 10 and "\n".join(log).count("HTTP 500") == 2
+
+
+def test_wrong_next_selector_is_noticed(portal, tmp_path):
+    config = json.loads(CONFIG.read_text("utf-8"))
+    config["list"]["next"] = "a.renamed-by-the-portal"
+    changed = tmp_path / "changed.json"
+    changed.write_text(json.dumps(config), encoding="utf-8")
+    with pytest.raises(PortalError, match=r"lists 11 invoices but the bot found 10"):
+        run_portal(changed, *PERIOD, tmp_path)
+    assert list((tmp_path / "errors").glob("*.png")) and list((tmp_path / "errors").glob("*.html"))
+
+
+@pytest.fixture
+def stub(tmp_path, monkeypatch):
+    """A tiny portal with any list of links. files: link -> (status, body)."""
+    class Handler(BaseHTTPRequestHandler):
+        files, following, hits = {}, "", []
+
+        def do_GET(self):
+            self.hits.append(self.path)
+            if self.path == "/login":
+                self.answer(200, b"<form method=post><input id=u><input id=p><button>Go</button></form>")
+            elif self.path.startswith("/list"):
+                items = "".join(f"<li><a href='{link}'>PDF</a></li>" for link in self.files)
+                self.answer(200, f"<ul>{items}</ul><b>{len(self.files)}</b>{self.following}".encode())
+            else:
+                self.answer(*self.files.get(self.path, (404, b"")))
+
+        def do_POST(self):
+            self.send_response(303)
+            self.send_header("location", "/list")
+            self.end_headers()
+
+        def answer(self, status, body):
+            self.send_response(status)
+            self.send_header("content-type", "text/html")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_port}"
+    monkeypatch.setenv("STUB_SECRET", "x")
+    config = tmp_path / "stub.json"
+    config.write_text(json.dumps({
+        "name": "stub",
+        "login": {"url": f"{base}/login", "user_env": "STUB_SECRET", "password_env": "STUB_SECRET",
+                  "user_field": "#u", "password_field": "#p", "submit": "button"},
+        "list": {"url": f"{base}/list?from={{from}}", "row": "li", "empty": "#none", "download": "a", "next": "a.next", "count": "b"}}))
+    Handler.config = config
+    yield Handler
+    server.shutdown()
+    server.server_close()
+
+
+def test_links_that_differ_only_in_the_query(stub, tmp_path):
+    stub.files = {f"/dl?id={n}": (200, b"%PDF-" + str(n).encode()) for n in (1, 2, 3)}
+    assert run_portal(stub.config, *PERIOD, tmp_path) == (3, 0)
+    assert {f.read_bytes() for f in (tmp_path / "inbox" / "stub").glob("*.pdf")} == {b"%PDF-1", b"%PDF-2", b"%PDF-3"}
+    assert run_portal(stub.config, *PERIOD, tmp_path) == (0, 3)
+
+
+def test_bad_files_do_not_block_the_others(stub, tmp_path):
+    stub.files = {"/1.pdf": (404, b"gone"), "/2.pdf": (200, b""), "/3.pdf": (200, b"%PDF-3"), "/4.pdf": (200, b"%PDF-4")}
+    with pytest.raises(PortalError, match="2 files failed, 2 new files were saved"):
+        run_portal(stub.config, *PERIOD, tmp_path)
+    assert {f.read_bytes() for f in (tmp_path / "inbox" / "stub").glob("*.pdf")} == {b"%PDF-3", b"%PDF-4"}
+
+
+def test_portal_that_goes_down_stops_the_run(portal, tmp_path):
+    # Sign in, list and two files work, then nothing does: the bot must not try all the other files.
+    portal("", "", "", "", "", "", *["500"] * 100)
+    log = []
+    with pytest.raises(PortalError, match="invoice list: HTTP 500"):
+        run_portal(CONFIG, *PERIOD, tmp_path, log.append)
+    assert len([line for line in log if "download" in line]) == 3
+    portal()
+
+
+def test_next_link_to_the_same_page_stops(stub, tmp_path):
+    stub.files = {"/1.pdf": (200, b"%PDF-1")}
+    stub.following = f"<a class=next href='/list?from={PERIOD[0]}'>Next</a>"
+    monitor = threading.Timer(20, lambda: setattr(stub, "following", ""))  # lets old code end instead of looping for ever
+    monitor.start()
+    try:
+        with pytest.raises(PortalError, match="leads back"):
+            run_portal(stub.config, *PERIOD, tmp_path)
+    finally:
+        monitor.cancel()
+    assert len([h for h in stub.hits if h.startswith("/list?")]) == 1

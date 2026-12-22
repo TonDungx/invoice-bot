@@ -25,10 +25,11 @@ const FIELDS = [
 const BLANK_LINE = { description: '', quantity: '', unit_price: '', amount: '' }
 const BLANK = { vendor_name: '', vendor_tax_id: '', invoice_no: '', issue_date: '', currency: '', lines: [BLANK_LINE], subtotal: '', tax: '', total: '' }
 
-async function api(path, method = 'GET', body) {
+// version: the row version this person saw. The API refuses a change to anything newer.
+async function api(path, method = 'GET', { version, body } = {}) {
   const response = await fetch(`/api${path}`, {
     method,
-    headers: body && { 'content-type': 'application/json' },
+    headers: { ...(body && { 'content-type': 'application/json' }), ...(version && { 'if-match': version }) },
     body: body && JSON.stringify(body),
   }).catch(() => { throw new Error('The API is not reachable. Check that it is running.') })
   const data = await response.json().catch(() => ({}))
@@ -102,13 +103,13 @@ function App() {
         </ul>
       </section>
       {id
-        ? <Detail key={id} id={id} reviewer={reviewer} onChange={refresh} onDecided={decided} />
+        ? <Detail key={id} id={id} latest={invoices?.find(i => i.id === id)?.version} reviewer={reviewer} onChange={refresh} onDecided={decided} />
         : <main className="nothing"><p>Choose an invoice to compare the document with the extracted data.</p></main>}
     </div>
   )
 }
 
-function Detail({ id, reviewer, onChange, onDecided }) {
+function Detail({ id, latest, reviewer, onChange, onDecided }) {
   const [invoice, setInvoice] = useState(null)
   const [data, setData] = useState(BLANK)
   const [dirty, setDirty] = useState(false)
@@ -129,23 +130,25 @@ function Detail({ id, reviewer, onChange, onDecided }) {
   const act = async work => {
     setBusy(true)
     setError('')
-    try { await work() } catch (e) { setError(e.message) } finally { setBusy(false) }
+    try { await work() } catch (e) { setError(e.message); await onChange() } finally { setBusy(false) }
   }
-  const save = () => act(async () => { await api(`/invoices/${id}`, 'PUT', data); await load(); onChange() })
+  const save = () => act(async () => { await api(`/invoices/${id}`, 'PUT', { version: invoice.version, body: data }); await load(); await onChange() })
   const approve = () => {
     if (!reviewer.trim()) {
       setError('Enter your name in the Reviewer field first. It is stored with the approval.')
       document.getElementById('reviewer').focus()
       return
     }
-    act(async () => { await api(`/invoices/${id}/approve`, 'POST', { approved_by: reviewer }); onDecided() })
+    act(async () => { await api(`/invoices/${id}/approve`, 'POST', { version: invoice.version, body: { approved_by: reviewer } }); onDecided() })
   }
-  const reject = () => act(async () => { await api(`/invoices/${id}/reject`, 'POST'); onDecided() })
+  const reject = () => act(async () => { await api(`/invoices/${id}/reject`, 'POST', { version: invoice.version }); onDecided() })
 
   if (!invoice) return <main className="nothing">{error ? <p role="alert">{error} <a href="#">Back to the list</a></p> : <p>Loading invoice…</p>}</main>
 
   const { status, reasons } = invoice
   const locked = status === 'approved'
+  // The list is refreshed every few seconds, so it shows when someone else changed this invoice.
+  const stale = !busy && Number(latest) > Number(invoice.version)
   const badLines = new Set(reasons.map(r => Number(/^line (\d+):/.exec(r)?.[1])))
   const badSum = {
     subtotal: reasons.some(r => r.includes('subtotal')),
@@ -162,9 +165,10 @@ function Detail({ id, reviewer, onChange, onDecided }) {
       </section>
       <main className="data">
         <div className="bar"><h2>{data.invoice_no || 'Unreadable document'}</h2><span className={`status ${status}`}>{LABEL[status]}</span></div>
+        {stale && <div className="alert stale" role="alert"><p>Someone else changed this invoice. Your unsaved edits here will be lost when you load the new version.</p><button type="button" className="button" onClick={() => act(load)}>Load new version</button></div>}
         {reasons.length > 0 && <div className="alert"><strong>{locked ? 'Approved with these findings' : 'Why this needs a person'}</strong><ul>{reasons.map(r => <li key={r}>{r}</li>)}</ul></div>}
         <form onSubmit={e => { e.preventDefault(); save() }}>
-          <fieldset disabled={locked || busy}>
+          <fieldset disabled={locked || busy || stale}>
             <div className="fields">
               {FIELDS.map(([key, label, type]) => (
                 <label key={key} className={key}>{label}<input type={type || 'text'} value={data[key]} onChange={e => edit({ [key]: e.target.value })} /></label>
@@ -193,9 +197,9 @@ function Detail({ id, reviewer, onChange, onDecided }) {
           {error && <p className="alert" role="alert" ref={alertRef}>{error}</p>}
           <div className="actions">
             {locked && <p className="hint">Approved by {invoice.approved_by}. Reject it to undo.</p>}
-            {dirty && <button className="button main" disabled={busy}>Save and check again</button>}
-            {!locked && !dirty && <button type="button" className="button main" disabled={busy} onClick={approve}>{reasons.length ? 'Approve anyway' : 'Approve'}</button>}
-            {status !== 'rejected' && <button type="button" className="button" disabled={busy} onClick={reject}>Reject</button>}
+            {dirty && <button className="button main" disabled={busy || stale}>Save and check again</button>}
+            {!locked && !dirty && <button type="button" className="button main" disabled={busy || stale} onClick={approve}>{reasons.length ? 'Approve anyway' : 'Approve'}</button>}
+            {status !== 'rejected' && <button type="button" className="button" disabled={busy || stale} onClick={reject}>Reject</button>}
           </div>
         </form>
       </main>
