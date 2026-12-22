@@ -1,10 +1,12 @@
 """Generate 50 fictitious invoices (4 layouts) and the correct answers.
 
     python -m samples.generate
+    python -m samples.generate --seed 7 --out samples/out/heldout     another set, for measuring
 
 Output is deterministic. Ten PDFs are image-only "scans". Five invoices print a
 wrong total on purpose; the answer file holds what is PRINTED, not what is right.
 """
+import argparse
 import io
 import json
 import random
@@ -149,11 +151,11 @@ def scan(pdf, rng):
     return buf.getvalue()
 
 
-def main():
-    OUT.mkdir(exist_ok=True)
-    for old in OUT.glob("*.pdf"):
+def main(out=OUT, seed=2026):
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.pdf"):
         old.unlink()
-    rng = random.Random(2026)
+    rng = random.Random(seed)
     answers = []
     for i in range(1, 51):
         template, rate, inv = make_invoice(i, rng)
@@ -161,12 +163,16 @@ def main():
         if i in SCANS:
             pdf = scan(pdf, rng)
         name = f"invoice-{i:03d}.pdf"
-        (OUT / name).write_bytes(pdf)
+        (out / name).write_bytes(pdf)
         answers.append({"file": name, "portal": "a" if i <= 25 else "b", "template": template,
                         "scan": i in SCANS, "wrong_total": i in WRONG_TOTAL, "invoice": inv})
-    (OUT / "answers.json").write_text(json.dumps(answers, indent=1, default=str), encoding="utf-8")
-    print(f"{len(answers)} invoices in {OUT}")
+    (out / "answers.json").write_text(json.dumps(answers, indent=1, default=str), encoding="utf-8")
+    print(f"{len(answers)} invoices in {out}")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--seed", type=int, default=2026)
+    parser.add_argument("--out", type=Path, default=OUT)
+    args = parser.parse_args()
+    main(args.out, args.seed)

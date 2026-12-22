@@ -36,6 +36,8 @@ def problems(inv: Invoice, today: date, tolerance: Decimal = Decimal("0.01")) ->
         out.append("subtotal + tax != total")
     if inv.issue_date > today:
         out.append("issue date is in the future")
+    if inv.issue_date.year < today.year - 10:
+        out.append("issue date is more than 10 years old")
     # An all-zero or empty answer adds up perfectly, so arithmetic alone would pass it.
     if not inv.lines:
         out.append("no line items")

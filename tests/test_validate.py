@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from extract.llm import not_printed, parse, read_number
+from extract.llm import not_printed, parse, read_date, read_number
 from extract.validate import problems
 
 TODAY = date(2026, 6, 1)
@@ -49,6 +49,21 @@ def test_all_zero_invoice_does_not_pass(invoice):
 def test_missing_text_fields(invoice):
     invoice.vendor_tax_id = " "
     assert problems(invoice, TODAY) == ["missing vendor_tax_id"]
+
+
+def test_misread_year(invoice):
+    invoice.issue_date = date(1003, 2, 20)  # what the scan model made of 10.03.2026
+    assert problems(invoice, TODAY) == ["issue date is more than 10 years old"]
+
+
+@pytest.mark.parametrize("text", ["2026-02-03", "03.02.2026", "3 Feb 2026", "February 03, 2026"])
+def test_read_date(text):
+    assert read_date(text) == "2026-02-03"
+
+
+def test_ambiguous_date_is_refused():
+    with pytest.raises(ValueError):
+        read_date("03/02/2026")
 
 
 @pytest.mark.parametrize("text, number", [

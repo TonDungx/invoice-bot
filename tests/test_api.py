@@ -1,6 +1,5 @@
 import csv
 import io
-
 from decimal import Decimal
 
 import pytest
@@ -59,6 +58,12 @@ def test_correction_is_checked_again(client, db, invoice, make_pdf):
     store.add(db, make_pdf(), invoice)
     wrong = invoice.model_dump(mode="json") | {"total": "1"}
     assert client.put(f"/api/invoices/{ids(client)[0]}", json=wrong).json() == {"status": "needs_review", "reasons": ["subtotal + tax != total"]}
+
+
+def test_own_tax_id_as_vendor_goes_to_review(db, invoice, make_pdf, monkeypatch):
+    monkeypatch.setenv("BUYER_TAX_ID", "99-0000001")
+    invoice.vendor_tax_id = "99-0000001"
+    assert store.add(db, make_pdf(), invoice) == "needs_review"
 
 
 def test_pdf_and_page_image(client, db, invoice, make_pdf):

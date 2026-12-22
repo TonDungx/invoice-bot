@@ -1,0 +1,72 @@
+# docker compose up -d --build --wait     start the portals, database, API and review screen
+# docker compose run --rm bot             one full run: sign in, download, extract, check, CSV in ./out
+# docker compose run -d bot --every 24    the same, now and then every 24 hours
+# Ollama runs on the host. Ports are published on 127.0.0.1 only, because the review screen has no login.
+name: invoice-bot
+
+x-app: &app
+  build: .
+  image: invoice-bot-app
+  environment: &env
+    DATABASE_URL: postgresql://postgres:demo@db:5432/invoice
+    OLLAMA_URL: http://host.docker.internal:11434
+    DATA_DIR: /data
+    BUYER_TAX_ID: 99-0000001
+    CHAOS: ${CHAOS:-1}
+    PORTAL_A_URL: http://portal-a:8000
+    PORTAL_A_USER: ${PORTAL_A_USER:-bot@example.com}
+    PORTAL_A_PASSWORD: ${PORTAL_A_PASSWORD:-demo-a-password}
+    PORTAL_B_URL: http://portal-b:8000
+    PORTAL_B_USER: ${PORTAL_B_USER:-demo-buyer}
+    PORTAL_B_PASSWORD: ${PORTAL_B_PASSWORD:-demo-b-password}
+
+x-health: &health
+  interval: 3s
+  timeout: 5s
+  retries: 20
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_PASSWORD: demo, POSTGRES_DB: invoice }
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: { <<: *health, test: pg_isready -h 127.0.0.1 -U postgres -d invoice }
+
+  portal-a:
+    <<: *app
+    command: uvicorn portals.a.main:app --host 0.0.0.0 --port 8000
+    ports: ["127.0.0.1:${PORTAL_A_PORT:-8112}:8000"]
+    healthcheck: &http { <<: *health, test: python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz')" }
+
+  portal-b:
+    <<: *app
+    command: uvicorn portals.b.main:app --host 0.0.0.0 --port 8000
+    ports: ["127.0.0.1:${PORTAL_B_PORT:-8122}:8000"]
+    healthcheck: *http
+
+  api:
+    <<: *app
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000
+    volumes: [data:/data]
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck: { <<: *health, test: python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health')" }
+
+  web:
+    build: ./web
+    ports: ["127.0.0.1:${WEB_PORT:-3102}:80"]
+    depends_on: { api: { condition: service_healthy } }
+
+  bot:
+    <<: *app
+    profiles: [bot]
+    entrypoint: python -m bot.pipeline
+    volumes: [data:/data, ./out:/app/out]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      api: { condition: service_healthy }
+      portal-a: { condition: service_healthy }
+      portal-b: { condition: service_healthy }
+
+volumes:
+  db:
+  data:

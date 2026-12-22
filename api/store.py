@@ -45,6 +45,9 @@ def known(db, sha: str) -> bool:
 def judge(inv: Invoice | None, error: str = "", pdf: bytes = b""):
     """Status and reasons. Pass the PDF when a model read it; a person's corrections need no such check."""
     reasons = problems(inv, date.today()) if inv else [f"could not read the document: {error}"]
+    own_tax_id = os.environ.get("BUYER_TAX_ID", "").strip()
+    if inv and own_tax_id and inv.vendor_tax_id.strip() == own_tax_id:
+        reasons.append("vendor tax ID is our own tax ID, not the vendor's")
     if inv and pdf:
         reasons += not_printed(inv, pdf)
     return ("needs_review" if reasons else "ready"), reasons

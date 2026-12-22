@@ -1,6 +1,7 @@
 """Measure extraction accuracy on the 50 generated invoices.
 
     python -m eval.run              all 50
+    python -m eval.run --samples samples/out/heldout --name heldout
     python -m eval.run --limit 8    quick look, not saved
 """
 import argparse
@@ -17,7 +18,6 @@ from api.store import judge
 from extract import llm
 from extract.validate import Invoice
 
-SAMPLES = Path("samples/out")
 FIELDS = ["vendor_name", "vendor_tax_id", "invoice_no", "issue_date", "currency", "subtotal", "tax", "total"]
 
 
@@ -35,15 +35,17 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int)
     parser.add_argument("--scans", action="store_true", help="only the scans")
+    parser.add_argument("--samples", type=Path, default=Path("samples/out"))
+    parser.add_argument("--name", default="results", help="output file name in eval/")
     args = parser.parse_args()
-    answers = json.loads((SAMPLES / "answers.json").read_text("utf-8"))
+    answers = json.loads((args.samples / "answers.json").read_text("utf-8"))
     answers.sort(key=lambda a: a["scan"])
     if args.scans:
         answers = [a for a in answers if a["scan"]]
     rows = []
     for a in answers[:args.limit]:
         want, got, error = Invoice.model_validate(a["invoice"]), None, None
-        pdf = (SAMPLES / a["file"]).read_bytes()
+        pdf = (args.samples / a["file"]).read_bytes()
         started = time.perf_counter()
         try:
             got = llm.read_pdf(pdf)
@@ -74,9 +76,9 @@ def main():
         f"- Misread but not caught by the checks: {len(missed)} {missed or ''}"])
     print("\n" + summary)
     if not args.limit and not args.scans:
-        Path("eval/results.json").write_text(json.dumps({"date": date.today().isoformat(), "models": llm.models(),
+        Path(f"eval/{args.name}.json").write_text(json.dumps({"date": date.today().isoformat(), "models": llm.models(),
             "machine": platform.platform(), "rows": rows}, indent=1), encoding="utf-8")
-        Path("eval/results.md").write_text(summary + "\n", encoding="utf-8")
+        Path(f"eval/{args.name}.md").write_text(summary + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
