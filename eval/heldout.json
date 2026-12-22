@@ -1,5 +1,5 @@
 {
- "date": "2026-12-22",
+ "date": "2026-12-23",
  "models": [
   "qwen2.5:7b",
   "qwen2.5vl:3b"
@@ -10,7 +10,7 @@
    "file": "invoice-001.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 27.8,
+   "seconds": 27.6,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -65,7 +65,7 @@
    "file": "invoice-002.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 19.1,
+   "seconds": 15.1,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -126,7 +126,7 @@
    "file": "invoice-003.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 11.7,
+   "seconds": 9.6,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -169,7 +169,7 @@
    "file": "invoice-004.pdf",
    "scan": false,
    "wrong_total": true,
-   "seconds": 21.0,
+   "seconds": 17.3,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -238,7 +238,7 @@
    "file": "invoice-006.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 20.0,
+   "seconds": 18.1,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -305,7 +305,7 @@
    "file": "invoice-007.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 23.0,
+   "seconds": 13.5,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -360,7 +360,7 @@
    "file": "invoice-008.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 17.9,
+   "seconds": 11.7,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -409,7 +409,7 @@
    "file": "invoice-009.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 19.5,
+   "seconds": 14.7,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -470,7 +470,7 @@
    "file": "invoice-011.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 21.8,
+   "seconds": 15.6,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -531,7 +531,7 @@
    "file": "invoice-012.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 10.7,
+   "seconds": 9.8,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -574,7 +574,7 @@
    "file": "invoice-013.pdf",
    "scan": false,
    "wrong_total": true,
-   "seconds": 15.7,
+   "seconds": 13.0,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -631,7 +631,7 @@
    "file": "invoice-014.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 14.7,
+   "seconds": 13.6,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -686,7 +686,7 @@
    "file": "invoice-016.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 10.8,
+   "seconds": 9.1,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -729,7 +729,7 @@
    "file": "invoice-017.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 19.4,
+   "seconds": 15.7,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -790,7 +790,7 @@
    "file": "invoice-018.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 21.7,
+   "seconds": 17.7,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -857,7 +857,7 @@
    "file": "invoice-019.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 15.9,
+   "seconds": 13.3,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -912,7 +912,7 @@
    "file": "invoice-021.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 10.2,
+   "seconds": 9.4,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -955,7 +955,7 @@
    "file": "invoice-022.pdf",
    "scan": false,
    "wrong_total": true,
-   "seconds": 16.6,
+   "seconds": 13.6,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1012,7 +1012,7 @@
    "file": "invoice-023.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 15.6,
+   "seconds": 13.4,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1067,7 +1067,7 @@
    "file": "invoice-024.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 17.0,
+   "seconds": 15.7,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1128,7 +1128,7 @@
    "file": "invoice-026.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 13.3,
+   "seconds": 11.7,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1177,7 +1177,7 @@
    "file": "invoice-027.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 14.0,
+   "seconds": 12.4,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1226,7 +1226,7 @@
    "file": "invoice-028.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 11.3,
+   "seconds": 10.5,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1269,7 +1269,7 @@
    "file": "invoice-029.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 22.7,
+   "seconds": 18.3,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1336,7 +1336,7 @@
    "file": "invoice-031.pdf",
    "scan": false,
    "wrong_total": true,
-   "seconds": 21.0,
+   "seconds": 17.1,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1405,7 +1405,7 @@
    "file": "invoice-032.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 20.6,
+   "seconds": 17.5,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1472,7 +1472,7 @@
    "file": "invoice-033.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 10.3,
+   "seconds": 8.9,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1515,7 +1515,7 @@
    "file": "invoice-034.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 20.9,
+   "seconds": 17.7,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1582,7 +1582,7 @@
    "file": "invoice-036.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 21.5,
+   "seconds": 17.9,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1649,7 +1649,7 @@
    "file": "invoice-037.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 10.8,
+   "seconds": 9.5,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1692,7 +1692,7 @@
    "file": "invoice-038.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 20.8,
+   "seconds": 17.2,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1759,7 +1759,7 @@
    "file": "invoice-039.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 17.6,
+   "seconds": 15.6,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1820,7 +1820,7 @@
    "file": "invoice-041.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 17.3,
+   "seconds": 15.7,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1881,7 +1881,7 @@
    "file": "invoice-042.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 13.4,
+   "seconds": 11.1,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1930,7 +1930,7 @@
    "file": "invoice-043.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 18.8,
+   "seconds": 15.7,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -1991,7 +1991,7 @@
    "file": "invoice-044.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 15.7,
+   "seconds": 14.0,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -2046,7 +2046,7 @@
    "file": "invoice-046.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 18.2,
+   "seconds": 15.4,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -2107,7 +2107,7 @@
    "file": "invoice-047.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 12.7,
+   "seconds": 11.2,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -2156,7 +2156,7 @@
    "file": "invoice-048.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 17.3,
+   "seconds": 15.5,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -2217,7 +2217,7 @@
    "file": "invoice-049.pdf",
    "scan": false,
    "wrong_total": false,
-   "seconds": 17.3,
+   "seconds": 13.4,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -2272,7 +2272,7 @@
    "file": "invoice-005.pdf",
    "scan": true,
    "wrong_total": false,
-   "seconds": 18.2,
+   "seconds": 24.9,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -2285,7 +2285,9 @@
     "lines: all numbers": true,
     "lines: all descriptions": true
    },
-   "reasons": [],
+   "reasons": [
+    "scan: the values cannot be checked by code, compare them with the image"
+   ],
    "got": {
     "vendor_name": "Kestrel Packaging Demo Pty",
     "vendor_tax_id": "AU53004085616",
@@ -2327,7 +2329,7 @@
    "file": "invoice-010.pdf",
    "scan": true,
    "wrong_total": false,
-   "seconds": 8.3,
+   "seconds": 8.7,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -2340,7 +2342,9 @@
     "lines: all numbers": true,
     "lines: all descriptions": true
    },
-   "reasons": [],
+   "reasons": [
+    "scan: the values cannot be checked by code, compare them with the image"
+   ],
    "got": {
     "vendor_name": "Muster Werkzeug Demo GmbH",
     "vendor_tax_id": "DE811907254",
@@ -2388,7 +2392,7 @@
    "file": "invoice-015.pdf",
    "scan": true,
    "wrong_total": false,
-   "seconds": 6.7,
+   "seconds": 7.2,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": false,
@@ -2402,7 +2406,8 @@
     "lines: all descriptions": true
    },
    "reasons": [
-    "vendor tax ID is our own tax ID, not the vendor's"
+    "vendor tax ID is our own tax ID, not the vendor's",
+    "scan: the values cannot be checked by code, compare them with the image"
    ],
    "got": {
     "vendor_name": "Mekong Print Demo Co",
@@ -2439,7 +2444,7 @@
    "file": "invoice-020.pdf",
    "scan": true,
    "wrong_total": false,
-   "seconds": 9.1,
+   "seconds": 9.5,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -2452,7 +2457,9 @@
     "lines: all numbers": true,
     "lines: all descriptions": true
    },
-   "reasons": [],
+   "reasons": [
+    "scan: the values cannot be checked by code, compare them with the image"
+   ],
    "got": {
     "vendor_name": "Cedar IT Services Demo Inc",
     "vendor_tax_id": "US-82-1140077",
@@ -2506,7 +2513,7 @@
    "file": "invoice-025.pdf",
    "scan": true,
    "wrong_total": false,
-   "seconds": 8.2,
+   "seconds": 8.5,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -2519,7 +2526,9 @@
     "lines: all numbers": true,
     "lines: all descriptions": true
    },
-   "reasons": [],
+   "reasons": [
+    "scan: the values cannot be checked by code, compare them with the image"
+   ],
    "got": {
     "vendor_name": "Blue Harbor Freight Demo LLC",
     "vendor_tax_id": "US-47-3310982",
@@ -2567,7 +2576,7 @@
    "file": "invoice-030.pdf",
    "scan": true,
    "wrong_total": false,
-   "seconds": 7.6,
+   "seconds": 8.0,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -2580,7 +2589,9 @@
     "lines: all numbers": true,
     "lines: all descriptions": true
    },
-   "reasons": [],
+   "reasons": [
+    "scan: the values cannot be checked by code, compare them with the image"
+   ],
    "got": {
     "vendor_name": "Alpen Druck Demo AG",
     "vendor_tax_id": "ATU64938201",
@@ -2622,7 +2633,7 @@
    "file": "invoice-035.pdf",
    "scan": true,
    "wrong_total": false,
-   "seconds": 8.9,
+   "seconds": 9.4,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": false,
@@ -2636,7 +2647,8 @@
     "lines: all descriptions": true
    },
    "reasons": [
-    "vendor tax ID is our own tax ID, not the vendor's"
+    "vendor tax ID is our own tax ID, not the vendor's",
+    "scan: the values cannot be checked by code, compare them with the image"
    ],
    "got": {
     "vendor_name": "Lotus Office Supply Demo JSC",
@@ -2691,7 +2703,7 @@
    "file": "invoice-040.pdf",
    "scan": true,
    "wrong_total": false,
-   "seconds": 7.0,
+   "seconds": 7.1,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -2704,7 +2716,9 @@
     "lines: all numbers": true,
     "lines: all descriptions": true
    },
-   "reasons": [],
+   "reasons": [
+    "scan: the values cannot be checked by code, compare them with the image"
+   ],
    "got": {
     "vendor_name": "Northwind Paper Demo Ltd",
     "vendor_tax_id": "GB902174415",
@@ -2740,7 +2754,7 @@
    "file": "invoice-045.pdf",
    "scan": true,
    "wrong_total": true,
-   "seconds": 8.3,
+   "seconds": 8.8,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -2754,7 +2768,8 @@
     "lines: all descriptions": true
    },
    "reasons": [
-    "subtotal + tax != total"
+    "subtotal + tax != total",
+    "scan: the values cannot be checked by code, compare them with the image"
    ],
    "got": {
     "vendor_name": "Kestrel Packaging Demo Pty",
@@ -2803,7 +2818,7 @@
    "file": "invoice-050.pdf",
    "scan": true,
    "wrong_total": false,
-   "seconds": 7.0,
+   "seconds": 7.4,
    "fields": {
     "vendor_name": true,
     "vendor_tax_id": true,
@@ -2816,7 +2831,9 @@
     "lines: all numbers": true,
     "lines: all descriptions": true
    },
-   "reasons": [],
+   "reasons": [
+    "scan: the values cannot be checked by code, compare them with the image"
+   ],
    "got": {
     "vendor_name": "Muster Werkzeug Demo GmbH",
     "vendor_tax_id": "DE811907254",

@@ -11,8 +11,10 @@
 | lines: all numbers | 40/40 | 10/10 |
 | lines: all descriptions | 40/40 | 10/10 |
 | every field correct | 40/40 | 8/10 |
-| seconds per invoice, median (mean) | 17.3 (17.1) | 8.2 (8.9) |
+| seconds per invoice, median (mean) | 14.3 (14.3) | 8.6 (9.9) |
 
 - Invoices with a wrong printed total sent to review: 5/5
-- Correct invoices sent to review because of a misread: 2/45
-- Misread but not caught by the checks: 0 
+- Correct text invoices sent to review anyway: 0/36
+- Scans sent to review (all of them, by rule): 10/10
+- Misread invoices marked ready: 0
+- Misread scans where only the rule for scans asks for a person: 0
