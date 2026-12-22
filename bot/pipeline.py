@@ -32,8 +32,9 @@ def extract_new(db, inbox: Path) -> int:
     pending, failed = {}, 0
     for path in sorted(inbox.glob("*/*.pdf")):
         pdf = path.read_bytes()
-        if not store.known(db, store.sha256(pdf)):
-            pending[path] = pdf
+        sha = store.sha256(pdf)
+        if sha not in pending and not store.known(db, sha):
+            pending[sha] = path, pdf
 
     def scan_last(item):  # one model swap instead of many
         try:
@@ -42,7 +43,7 @@ def extract_new(db, inbox: Path) -> int:
             return True
     log(f"Extract: {len(pending)} new files")
     try:
-        for n, (path, pdf) in enumerate(sorted(pending.items(), key=scan_last), 1):
+        for n, (path, pdf) in enumerate(sorted(pending.values(), key=scan_last), 1):
             started, inv, error = time.perf_counter(), None, ""
             try:
                 try:

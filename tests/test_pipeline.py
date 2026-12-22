@@ -59,6 +59,11 @@ def test_pdf_without_pages_goes_to_review_and_blocks_nothing(db, run, model, mak
     assert sorted(r["status"] for r in rows(db)) == ["needs_review", "ready"]
 
 
+def test_same_file_under_two_links_is_read_once(db, run, model, make_pdf):
+    ok, _ = run(first=make_pdf(), second=make_pdf())
+    assert ok and len(rows(db)) == 1 and model.count("/api/chat") == 1
+
+
 def test_empty_page_is_not_shown_to_the_model(db, run, model):
     run(blank=pdf_with_pages(1))
     assert "/api/chat" not in model
