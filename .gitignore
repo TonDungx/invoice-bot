@@ -8,3 +8,4 @@ samples/out/
 data/
 out/
 *.log
+web/public/demo/
