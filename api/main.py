@@ -65,7 +65,7 @@ def health():
 
 @app.get("/api/invoices")
 def list_invoices():
-    # ponytail: returns every row, add paging when there are thousands
+    # Returns every row. With thousands of invoices this needs paging.
     with store.connect() as db:
         return db.execute(
             """select id, xmin::text as version, status, reasons, invoice_no, data->>'vendor_name' as vendor_name, data->>'total' as total,

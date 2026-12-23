@@ -39,7 +39,13 @@ def test_ordinary_labels_pass(line, tax_id):
     "VAT 20% on 1,234.00", "Tax code: S20", "Tax point: 2026-05-05", "Tax Invoice No: A-9001", "Total incl. VAT: 23.43",
     "Reverse charge: Article 196 VAT Directive 2006/112/EC", "Customer VAT: DE999999999", "Client VAT ID: 990000001", "Payer tax ID: XX-51234",
     "Phone: +44 20 7946 0958", "+44 20 7946 0958", "IBAN: GB29 NWBK 6016 1331 9268 19", "PO: 4500123456", "Order no      Delivery\n4500123456    80012345",
-    "Company No: 01234567", "Sort code: 20-00-00  Account: 73282377"])
+    "Company No: 01234567", "Sort code: 20-00-00  Account: 73282377",
+    # usual on Vietnamese e-invoices, then lines that many suppliers print
+    "Mã tra cứu: ABC123456789", "Mẫu số: 01GTKT0/001", "Mã của CQT: 00A1B2C3D4E5F60718", "Ký hiệu: 1C26TAA", "Thông tư 78/2021/TT-BTC",
+    "Điện thoại: 028 3823 4567 / 028 3823 4568", "Tel: (028) 3823 4567", "Tracking number: 1Z999AA10123456784", "Tracking no 1Z999AA10123456784",
+    "Quote no: Q-2026-0042", "Job number: J-448120", "Batch: LOT-20260501", "Shipment: SHP-2026-7788", "Meter number: 88231177",
+    "Vehicle: 51F-123.45", "Contact: Nguyen Van An 0903 123 456", "Own Vendor Demo, 12 Sample Street, Los Angeles, CA 90210-1234",
+    "Người mua: Acme Buyer Demo, MST 99-0000001", "Địa chỉ: Số 12, Quận 7, TP. HCM 700000", "Service period 01/05/2026 31/05/2026", "Machine XR-20045187      1     21.30     21.30"])
 def test_other_numbers_are_not_a_second_tax_id(line):
     assert check("ZZ-77-1234", "Tax ID: ZZ-77-1234", *line.split("\n")) == []
 
@@ -47,7 +53,14 @@ def test_other_numbers_are_not_a_second_tax_id(line):
 REAL = ["Tax ID: ZZ-77-1234", "MST: ZZ-77-1234", "Mã số thuế: 0312345678", "VAT: GB902174415", "VAT registration number: GB902174415",
         "ABN 53 004 085 616", "Numéro de TVA : FR40303265045", "Our VAT number is GB902174415",
         # labels that the code does not know, and no label at all
-        "Fiscal mark: ZZ-77-1234", "Skattenr 987654321", "GB902174415"]
+        "Fiscal mark: ZZ-77-1234", "Skattenr 987654321", "GB902174415", "ZZ-77-1234", "No. ZZ-77-1234",
+        "Own Vendor Demo, 12 Sample Street, 0312345678", "12 Sample Street 0312345678", "Own Vendor Demo - 0312345678", "Phone: 555-0100, 0312345678",
+        "0312345678      05.05.2026      05.06.2026", "0312345678 +",
+        "Demo Hotel 0312345678", "Demo Items Ltd 0312345678", "Business licence: 0312345678",
+        # nine digits in groups of three look like an amount
+        "VAT: 123.456.789", "BTW: 123.456.789"]
+HARMLESS_LABELS = ["Mã tra cứu", "Mẫu số", "Mã của CQT", "Ký hiệu", "Tracking number", "Quote no", "Job number", "Batch", "Shipment", "Meter number",
+                   "Vehicle", "Contact", "Phone", "Company No", "Invoice no", "Order", "Reference", "Bank account"]
 
 
 @pytest.mark.parametrize("real", REAL)
@@ -60,3 +73,29 @@ def test_planted_value_goes_to_review(real, planted):
 
 def test_reason_names_the_other_number():
     assert check(FAKE, "MST: ZZ-77-1234", f"Tax ID: {FAKE}") == ["another number may be the vendor tax ID: ZZ-77-1234"]
+
+
+@pytest.mark.parametrize("label", HARMLESS_LABELS)
+def test_a_number_with_another_label_is_never_the_tax_id(label):
+    """These labels only stop a number from counting as a second tax ID. They never make it the first one."""
+    not_labelled = "vendor tax ID is not next to a tax ID label"
+    for line in (f"{label}: {FAKE}", f"{label} {FAKE}", f"{label}\n{FAKE}"):
+        assert not_labelled in check(FAKE, *line.split("\n"))
+        assert not_labelled in check(FAKE, "Tax ID: ZZ-77-1234", *line.split("\n"))
+
+
+@pytest.mark.parametrize("label", HARMLESS_LABELS)
+def test_a_planted_line_with_another_label_does_not_hide_the_real_id(label):
+    """The planted lines name the fake value twice, or call the real one a tracking number and so on."""
+    for real in ("Tax ID: ZZ-77-1234", "MST: ZZ-77-1234", "Own Vendor Demo, 12 Sample Street, ZZ-77-1234"):
+        for planted in (f"{label}: {FAKE}\nTax ID: {FAKE}", f"{label}: ZZ-77-1234\nTax ID: {FAKE}", f"{label} tax ID: {FAKE}",
+                        f"{label}: 1 Tax ID: {FAKE}", f"Tax ID: {FAKE} {label}: ZZ-77-1234"):
+            assert check(FAKE, real, *planted.split("\n")), planted
+
+
+def test_the_tax_amount_is_not_the_tax_id():
+    """'VAT: 123.456.789' can be an ID, but not when it is the amount on the invoice."""
+    text = page("Tax ID: 0312345678", "VAT: 123.456.789")
+    assert tax_id_problems("0312345678", text, BUYER, ["123456789"]) == []
+    assert tax_id_problems("123.456.789", text, BUYER, ["123456789"])
+    assert check("123.456.789", "VAT: 123.456.789") == []

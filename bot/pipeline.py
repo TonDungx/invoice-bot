@@ -78,6 +78,10 @@ def run_once(args) -> bool:
         except PortalError as e:
             log(f"  FAILED: {e}")
             ok = False
+        except Exception as e:  # a problem nobody thought of must not stop the other portals
+            traceback.print_exc()
+            log(f"  FAILED: {type(e).__name__}: {e}")
+            ok = False
     with store.connect() as db:
         try:
             failed = extract_new(db, data / "inbox")

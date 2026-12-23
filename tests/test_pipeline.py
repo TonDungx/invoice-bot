@@ -164,6 +164,25 @@ def test_config_without_a_key_does_not_stop_the_other_portal(run, monkeypatch, t
     assert "portal-a.json: missing list.count" in output
 
 
+@pytest.mark.parametrize("content, message", [
+    (b'{"name": "x", "login": [], "list": {}}', "login.url"), (b'{"name": "x", "login": null}', "login.url"), (b"[]", "login.url"), (b"null", "login.url"),
+    (b'{"name": "x", "login": {"url": 5}}', "login.url"), (b"{", "not valid JSON in UTF-8"), ('{"name": "\u00e9"}'.encode("latin-1"), "not valid JSON"),
+    ('{"name": "x"}'.encode("utf-16"), "not valid JSON in UTF-8")])
+def test_broken_config_stops_only_its_own_portal(run, monkeypatch, tmp_path, content, message):
+    from bot.runner import load_config
+    for name in ("URL", "USER", "PASSWORD"):
+        monkeypatch.setenv(f"PORTAL_B_{name}", "http://x")
+    folder, done = tmp_path / "configs", []
+    folder.mkdir()
+    (folder / "broken.json").write_bytes(content)
+    (folder / "portal-b.json").write_bytes((pipeline.CONFIGS / "portal-b.json").read_bytes())
+    monkeypatch.setattr(pipeline, "CONFIGS", folder)
+    monkeypatch.setattr(pipeline, "run_portal", lambda path, *a: done.append(load_config(path)["name"]) or (0, 0))
+    ok, output = run()
+    assert not ok and done == ["demo-portal-b"]
+    assert "FAILED: broken.json" in output and message in output
+
+
 def test_schedule_survives_a_database_that_is_away(monkeypatch):
     """The first connection after the outage works again, so the next scheduled run must happen."""
     answers = [psycopg.OperationalError("connection refused"), psycopg.OperationalError("connection refused"), True]

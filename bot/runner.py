@@ -3,12 +3,15 @@ import hashlib
 import json
 import os
 import re
+import signal
 import time
+from contextlib import suppress
 from datetime import date, datetime
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urldefrag, urlsplit
 
 import httpx
+import urllib3
 from selenium import webdriver
 from selenium.common.exceptions import TimeoutException, WebDriverException
 from selenium.webdriver.common.by import By
@@ -37,20 +40,27 @@ class SessionExpired(Temporary):
     pass
 
 
+def is_text(value) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
 def load_config(path: Path) -> dict:
     """Fill in ${VARIABLES} and check that every key and the sign-in variables are there."""
     def variable(name):
         if not os.environ.get(name):
             raise PortalError(f"{path.name}: the environment variable {name} is not set")
         return os.environ[name]
-    text = re.sub(r"\$\{(\w+)\}", lambda m: variable(m[1]), path.read_text("utf-8"))
     try:
-        config = json.loads(text)
+        config = json.loads(re.sub(r"\$\{(\w+)\}", lambda m: variable(m[1]), path.read_text("utf-8-sig")))
     except ValueError as e:
-        raise PortalError(f"{path.name} is not valid JSON: {e}") from e
-    missing = [f"{section}.{key}" for section, keys in REQUIRED.items() for key in keys if not config.get(section, {}).get(key)]
-    if missing or not config.get("name"):
-        raise PortalError(f"{path.name}: missing {', '.join(missing) or 'name'}")
+        raise PortalError(f"{path.name} is not valid JSON in UTF-8: {e}") from e
+
+    def value(holder, key):
+        return holder.get(key) if isinstance(holder, dict) else None
+    missing = [f"{section}.{key}" for section, keys in REQUIRED.items() for key in keys if not is_text(value(value(config, section), key))]
+    missing += [] if is_text(value(config, "name")) else ["name"]
+    if missing:
+        raise PortalError(f"{path.name}: missing {', '.join(missing)} (each must be a text)")
     variable(config["login"]["user_env"])
     variable(config["login"]["password_env"])
     return config
@@ -106,6 +116,7 @@ class Portal:
         try:
             return WebDriverWait(self.driver, WAIT_SECONDS, ignored_exceptions=[WebDriverException]).until(condition)
         except TimeoutException:
+            self.driver.title  # raises the real error when Chrome is gone
             raise Temporary(f"{problem}, has the page layout changed?") from None
 
     def field(self, key):
@@ -175,9 +186,10 @@ class Portal:
             url = self.config["list"]["url"].replace("{from}", start.isoformat()).replace("{to}", end.isoformat())
             while url:
                 pages.add(url)
-                links, following, count = self.attempt("invoice list", lambda: self.open_list(url))
-                if links and seen.issuperset(links):
-                    raise PortalError("the next page shows the same invoices again")
+                links, following, total = self.attempt("invoice list", lambda: self.open_list(url))
+                if len(pages) > 1 and seen.issuperset(links):
+                    break  # the check of the count below finds out if something is missing
+                count = total
                 repeated += len(links) - len(set(links))  # two rows on one page can share a PDF
                 for link in dict.fromkeys(links):
                     seen.add(link)
@@ -196,9 +208,9 @@ class Portal:
                         continue
                     new += 1
                     self.log(f"  {self.config['name']}: saved {target.name}")
-                if following in pages:
-                    raise PortalError("the next-page link leads back to a page that was already read")
-                url = following
+                # Some portals keep the next button on the last page: "#", "javascript:", this page, or a page with nothing new.
+                following = urldefrag(following or "")[0]
+                url = following if following.startswith("http") and following not in pages else None
             if len(seen) + repeated != count:
                 raise PortalError(f"the portal lists {count} invoices but the bot found {len(seen) + repeated}, has the page layout changed?"
                                   f" ({new} new files were saved)")
@@ -216,13 +228,13 @@ class Portal:
             self.driver.save_screenshot(f"{stem}.png")
             Path(f"{stem}.html").write_text(self.driver.page_source, encoding="utf-8")
             self.log(f"  {self.config['name']}: evidence saved to {stem}.png and .html")
-        except WebDriverException as e:
+        except (WebDriverException, urllib3.exceptions.HTTPError) as e:
             self.log(f"  {self.config['name']}: could not save evidence ({type(e).__name__})")
 
 
 def file_name(link: str) -> str:
     """One name per link. The hash keeps ?id=1 and ?id=2 apart."""
-    # ponytail: the link identifies the file; a portal that replaces a PDF behind the same link needs a hash check
+    # The link identifies the file. A PDF that a portal replaces behind the same link is not noticed.
     parts = urlsplit(link)
     key = f"{parts.path}?{parts.query}"
     return f"{re.sub(r'[^A-Za-z0-9]+', '-', key).strip('-')[:60]}-{hashlib.sha256(key.encode()).hexdigest()[:8]}.pdf"
@@ -236,5 +248,9 @@ def run_portal(config_path: Path, start: date, end: date, data: Path, log=print)
         raise PortalError(f"Chrome did not start: {str(e).splitlines()[0]}") from e
     try:
         return Portal(driver, config, data / "inbox", data / "errors", log).run(start, end)
+    except urllib3.exceptions.HTTPError as e:  # Selenium talks to chromedriver over HTTP
+        with suppress(OSError, KeyError):  # nobody else would close this Chrome now
+            os.kill(driver.capabilities["goog:processID"], signal.SIGTERM)
+        raise PortalError(f"the connection to chromedriver was lost ({type(e).__name__})") from e
     finally:
         driver.quit()

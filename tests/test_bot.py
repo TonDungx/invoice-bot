@@ -1,5 +1,8 @@
 """Real Chrome against the real demo portal, with faults queued on purpose."""
+import argparse
 import json
+import os
+import signal
 import threading
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -8,7 +11,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from bot import runner
+from bot import pipeline, runner
 from bot.runner import LoginRejected, PortalError, run_portal
 from selenium.common.exceptions import WebDriverException
 from tests.test_chaos import Script
@@ -98,7 +101,7 @@ def test_wrong_next_selector_is_noticed(portal, tmp_path):
 def stub(tmp_path, monkeypatch):
     """A tiny portal with any list of links. files: link -> (status, body)."""
     class Handler(BaseHTTPRequestHandler):
-        files, following, hits, rows = {}, "", [], None  # rows: links as listed, when they differ from files
+        files, following, hits, rows, count = {}, "", [], None, None  # rows, count: what the list shows, when it differs from files
 
         def do_GET(self):
             self.hits.append(self.path)
@@ -108,7 +111,7 @@ def stub(tmp_path, monkeypatch):
                 links = self.rows or list(self.files)
                 items = "".join(f"<li><a href='{link}'>PDF</a></li>" for link in links)
                 following = self.following(self.path) if callable(self.following) else self.following
-                self.answer(200, f"<ul>{items}</ul><b>{len(links)}</b>{following}".encode())
+                self.answer(200, f"<ul>{items}</ul><b>{self.count or len(links)}</b>{following}".encode())
             else:
                 self.answer(*self.files.get(self.path, (404, b"")))
 
@@ -167,12 +170,12 @@ def test_portal_that_goes_down_stops_the_run(portal, tmp_path):
 
 
 def test_next_link_to_the_same_page_stops(stub, tmp_path):
-    stub.files = {"/1.pdf": (200, b"%PDF-1")}
+    stub.files, stub.count = {"/1.pdf": (200, b"%PDF-1")}, 2
     stub.following = f"<a class=next href='/list?from={PERIOD[0]}'>Next</a>"
     monitor = threading.Timer(20, lambda: setattr(stub, "following", ""))  # lets old code end instead of looping for ever
     monitor.start()
     try:
-        with pytest.raises(PortalError, match="leads back"):
+        with pytest.raises(PortalError, match="lists 2 invoices but the bot found 1"):
             run_portal(stub.config, *PERIOD, tmp_path)
     finally:
         monitor.cancel()
@@ -181,9 +184,9 @@ def test_next_link_to_the_same_page_stops(stub, tmp_path):
 
 def test_next_pages_that_repeat_the_same_invoices_stop(stub, tmp_path):
     """?page=2, ?page=3 and so on, all with the same rows: every address is new, so only the rows show the loop."""
-    stub.files = {"/1.pdf": (200, b"%PDF-1")}
+    stub.files, stub.count = {"/1.pdf": (200, b"%PDF-1")}, 2
     stub.following = staticmethod(lambda path: f"<a class=next href='/list?page={len(stub.hits)}'>Next</a>" if len(stub.hits) < 30 else "")
-    with pytest.raises(PortalError, match="same invoices again"):
+    with pytest.raises(PortalError, match="lists 2 invoices but the bot found 1"):
         run_portal(stub.config, *PERIOD, tmp_path)
     assert len([h for h in stub.hits if h.startswith("/list?")]) == 2
 
@@ -222,3 +225,57 @@ def test_chrome_error_while_the_page_changes_does_not_cost_a_try(stub, tmp_path,
     log = []
     assert run_portal(stub.config, *PERIOD, tmp_path, log.append) == (1, 0)
     assert raised and not any("failed" in line for line in log)
+
+
+@pytest.mark.parametrize("following", ["#", "javascript:void(0)", "/list?from=2026-01-01", "/list?page={n}"])
+def test_last_page_that_still_has_a_next_button(stub, tmp_path, following):
+    """The fourth case is a portal that answers ?page=N+1 with the last page again."""
+    stub.files = {"/1.pdf": (200, b"%PDF-1"), "/2.pdf": (200, b"%PDF-2")}
+    stub.following = staticmethod(lambda path: f"<a class=next href='{following.format(n=len(stub.hits))}'>Next</a>" if len(stub.hits) < 30 else "")
+    assert run_portal(stub.config, *PERIOD, tmp_path) == (2, 0)
+    stub.count = 3
+    with pytest.raises(PortalError, match="lists 3 invoices but the bot found 2"):
+        run_portal(stub.config, *PERIOD, tmp_path)
+
+
+def stop(pid) -> bool:
+    try:
+        os.kill(pid, signal.SIGTERM)  # on Windows this ends the process at once
+        return True
+    except OSError:
+        return False  # already gone
+
+
+@pytest.fixture
+def browsers(monkeypatch):
+    """Every driver that the bot starts. A Chrome that lost its chromedriver is closed after the test."""
+    started, make = [], runner.make_driver
+    monkeypatch.setattr(runner, "make_driver", lambda: started.append(make()) or started[-1])
+    yield started
+    for driver in started:
+        stop(driver.capabilities["goog:processID"])
+
+
+@pytest.mark.parametrize("victim", ["chrome", "chromedriver"])
+def test_dead_browser_is_reported_and_does_not_stop_the_other_portal(stub, tmp_path, monkeypatch, browsers, db, capsys, victim):
+    monkeypatch.setattr("bot.runner.WAIT_SECONDS", 3)
+    stub.files, real = {"/1.pdf": (200, b"%PDF-1")}, runner.EC.staleness_of
+    folder = tmp_path / "configs"
+    folder.mkdir()
+    for name in ("a", "b"):
+        config = {**json.loads(stub.config.read_text("utf-8")), "name": name}
+        (folder / f"{name}.json").write_text(json.dumps(config), encoding="utf-8")
+
+    def staleness_of(element):
+        if len(browsers) == 1:
+            stop(browsers[0].capabilities["goog:processID"] if victim == "chrome" else browsers[0].service.process.pid)
+        return real(element)
+    monkeypatch.setattr(runner.EC, "staleness_of", staleness_of)
+    monkeypatch.setattr(pipeline, "CONFIGS", folder)
+    monkeypatch.setattr(pipeline, "extract_new", lambda *a: 0)
+    ok = pipeline.run_once(argparse.Namespace(start=PERIOD[0], end=PERIOD[1], csv=tmp_path / "o.csv"))
+    first, second = capsys.readouterr().out.split("Portal b")
+    print(first)
+    assert not ok and "FAILED" in first and "layout" not in first
+    assert "1 new, 0 already here" in second
+    assert not stop(browsers[0].capabilities["goog:processID"])  # no Chrome is left behind
