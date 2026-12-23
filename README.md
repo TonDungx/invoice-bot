@@ -108,7 +108,7 @@ Measure again:
 - **Dates such as 03/02/2026 are refused**, because they can mean March or February. A person decides.
 - **PDF text is read in layout mode**, so "roll 50 m" and the quantity "16" stay in separate columns.
 - **The bot waits for conditions, not for time.** Each step is tried three times with a growing pause. While a page is being replaced, Chrome can answer with an error about the old page; the bot asks again and does not count that as a failed try. An expired session means signing in again. A wrong password is never retried. After the last failure it saves a screenshot and the HTML in `data/errors`. One bad file does not block the others.
-- **The bot compares its result with the number of invoices the portal shows.** A renamed "next" button looks exactly like a last page, so without this check the bot would miss the other pages and say nothing. Two rows on one page with the same link count as two rows and one file. A "next" button that is still there on the last page is fine when the number matches.
+- **The bot compares its result with the number of invoices the portal shows.** A renamed "next" button looks exactly like a last page, so without this check the bot would miss the other pages and say nothing. Two rows on one page with the same link count as two rows and one file. A "next" button that is still there on the last page is fine when the number matches. If the number changes while the bot reads the list, the portal is reported as failed, because an invoice may have moved to a page that was already read.
 - **Files are fetched over HTTP with the browser's cookies**, because a click in Selenium does not show the status code.
 - **A downloaded file is kept until it is in the database.** If Ollama is down, the next run continues with the same files. With `--every`, a run that fails because the database is away does not end the schedule.
 - **The database enforces the important rules:** one row per file hash, one approved invoice per vendor and number, no approval without a name.
@@ -121,7 +121,7 @@ A new portal is one more file in `bot/configs/`. Every key in the two examples i
 ## Limits
 
 - **Prompt injection is reduced, not solved.** Text in a PDF can still change the vendor name, invoice number, date or currency, because the planted value is printed in the document. Only the amounts, which must add up, and the tax ID have a check against this. A planted vendor name with the real tax ID, for example, is not noticed.
-- **A planted tax ID can still pass** when the code cannot see the real one as a tax ID: the invoice prints none, it is part of a picture, or it has a label for another kind of number, such as "Company No". An invoice with one labelled ID and nothing else looks the same whether that ID is real or planted, so the text alone cannot show the difference. Compare a new vendor's tax ID with your own records.
+- **A planted tax ID can still pass** when the code cannot see the real one as a tax ID: the invoice prints none, it is part of a picture, or it has a label for another kind of number, such as "Company No". The same happens when the real ID has a trade register label such as "HRB", or stands after a bare "VAT" with commas (`VAT 123,456,789`), because the code reads that as an amount. A harmless word as the label of the real ID (`Batch 0312345678`, `Contacts no: 0312345678`) has the same effect. An invoice with one labelled ID and nothing else looks the same whether that ID is real or planted, so the text alone cannot show the difference. Compare a new vendor's tax ID with your own records.
 - **Correct invoices can go to review** because of the same rule: a tax ID label that the code does not know or that does not say "tax" ("Registration No"), or another long number without a label the code knows, such as a department code, an 8-digit postal code or a second phone number after a comma.
 - The checks cannot see a quantity and a price that changed places. That is why a person approves every invoice.
 - An invoice with two tax IDs of the vendor, for example a VAT ID and a national number, always goes to review.
@@ -139,4 +139,4 @@ A new portal is one more file in `bot/configs/`. Every key in the two examples i
 .venv/Scripts/python -m pytest -m "not browser and not ollama"   # needs only PostgreSQL
 ```
 
-The tests create and use their own database, `invoice_test`. Last result: 411 passed on 2026-12-23 (Windows 11, Python 3.12).
+The tests create and use their own database, `invoice_test`. Last result: 485 passed on 2026-12-23 (Windows 11, Python 3.12).

@@ -8,7 +8,7 @@ import time
 from contextlib import suppress
 from datetime import date, datetime
 from pathlib import Path
-from urllib.parse import urldefrag, urlsplit
+from urllib.parse import urlsplit
 
 import httpx
 import urllib3
@@ -182,14 +182,15 @@ class Portal:
         try:
             self.login()
             new = skipped = 0
-            seen, pages, failed, repeated = set(), set(), [], 0
+            seen, pages, counts, failed, repeated = set(), set(), [], [], 0
             url = self.config["list"]["url"].replace("{from}", start.isoformat()).replace("{to}", end.isoformat())
             while url:
                 pages.add(url)
-                links, following, total = self.attempt("invoice list", lambda: self.open_list(url))
+                links, following, count = self.attempt("invoice list", lambda: self.open_list(url))
+                if links or not counts:  # a page after the last one can say "0 invoices"
+                    counts.append(count)
                 if len(pages) > 1 and seen.issuperset(links):
                     break  # the check of the count below finds out if something is missing
-                count = total
                 repeated += len(links) - len(set(links))  # two rows on one page can share a PDF
                 for link in dict.fromkeys(links):
                     seen.add(link)
@@ -209,10 +210,13 @@ class Portal:
                     new += 1
                     self.log(f"  {self.config['name']}: saved {target.name}")
                 # Some portals keep the next button on the last page: "#", "javascript:", this page, or a page with nothing new.
-                following = urldefrag(following or "")[0]
+                following = (following or "").removesuffix("#")  # "#page=2" is a real next page
                 url = following if following.startswith("http") and following not in pages else None
-            if len(seen) + repeated != count:
-                raise PortalError(f"the portal lists {count} invoices but the bot found {len(seen) + repeated}, has the page layout changed?"
+            if len(set(counts)) > 1:  # rows move between pages then, so the bot may have missed one
+                raise PortalError(f"the number of invoices changed from {counts[0]} to {next(c for c in counts if c != counts[0])} while the bot was reading the list,"
+                                  f" run it again ({new} new files were saved)")
+            if len(seen) + repeated != counts[-1]:
+                raise PortalError(f"the portal lists {counts[-1]} invoices but the bot found {len(seen) + repeated}, has the page layout changed?"
                                   f" ({new} new files were saved)")
             if failed:
                 raise PortalError(f"{len(failed)} files failed, {new} new files were saved: {'; '.join(failed)}")

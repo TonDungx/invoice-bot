@@ -27,14 +27,17 @@ _OTHER = (r"invoice|bill|inv|\w*rechnung|hoa\s*don|order|po|bestell|purchase|pho
           r"tra\s*cuu|mau\s*so|ky\s*hieu|cqt|tracking|shipment|quote|quotation|job|batch|lot|cost\s*cent|meter|vehicle|contact|attn|sales\s*rep|"
           r"directive|article|nghi\s*dinh|thong\s*tu")
 _FILLER = r"(?:[\s./-]*(?:no|nr|num|number|nummer|code|id|tax|note|slip|so))*"
+# Endings of a label: "invoices", "Lieferschein". Not any letters, because "net" is also the start of "Netherlands".
+_ENDING = r"(?:s|n|en|y|ung|schein|ing|ed)?"
+REGISTER = re.compile(r"\breg\b|registr|licen")  # "Contact and registration: 0312345678" may be the tax ID
 
 
 def _is_label(words: str, name: str) -> bool:
     """Is the text in front of a number one of these labels? "Phone:" and "Phone no" are, "Demo Phone Shop Ltd" is not."""
     before_colon = re.split(r"[:#]", name)[-2:-1]
-    if before_colon and re.search(rf"\b(?:{words})", before_colon[0]):
+    if before_colon and re.search(rf"\b(?:{words}){_ENDING}\b", before_colon[0]) and not REGISTER.search(name):
         return True
-    return bool(re.search(rf"\b(?:{words})[a-z]*{_FILLER}\W*$", name))
+    return bool(re.search(rf"\b(?:{words}){_ENDING}{_FILLER}\W*$", name))
 
 
 _TOKEN = r"(?=[\w./-]*\d)[A-Za-z0-9](?:[\w./-]*\w)?"
@@ -96,11 +99,13 @@ def _unlabelled(part: str, header: str):
         if not match.start() or re.search(r"[^\W_]|[,;(]", name):
             name = re.split(r"[,;]", name)[-1] if name else header
             harmless = _is_label(_OTHER, name) or _is_label(_BUYER, name)
-        words = [w for w in words if not (DATE.fullmatch(w) or MONEY.fullmatch(w) or US_ZIP.fullmatch(w))]
+        colon = re.search(r"[:#]\s*$", name)
+        words = [w for w in words if not (DATE.fullmatch(w) or MONEY.fullmatch(w) or US_ZIP.fullmatch(w) and not colon)]
         value = " ".join(words)
-        digits, letters = sum(c.isdigit() for c in value), sum(c.isalpha() for w in words if not w.isalpha() for c in w)
-        long = digits >= 4 and digits + letters >= 6 if re.search(r"[:#]\s*$", name) else digits >= 7 or digits >= 6 and digits + letters >= 8
-        if long and not harmless and part[match.start() - 1:match.start()] != "+" and not MONEY_WITHOUT_CENTS.fullmatch(value):
+        digits, letters = sum(c.isdigit() for c in value), sum(c.isalpha() for w in words if colon or not w.isalpha() for c in w)
+        long = digits >= 4 and digits + letters >= 6 if colon else digits >= 7 or digits >= 6 and digits + letters >= 8
+        amount = MONEY_WITHOUT_CENTS.fullmatch(value) and not (colon and NINE_DIGITS.fullmatch(value))
+        if long and not harmless and not amount and part[match.start() - 1:match.start()] != "+":
             yield value
 
 
@@ -128,7 +133,7 @@ def candidates(text: str):
                 if found:
                     rest = rest.replace(found, ";")
                     yield found, True
-            if is_item:
+            if is_item and not NUMBER.fullmatch(part) and not re.search(r"[:#]", part):
                 continue
             header = min(lines[row - 1], key=lambda s: abs(s[0] - column))[1][-60:].lower() if row else ""
             for found in _unlabelled(rest, header):

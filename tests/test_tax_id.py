@@ -57,8 +57,12 @@ REAL = ["Tax ID: ZZ-77-1234", "MST: ZZ-77-1234", "Mã số thuế: 0312345678", 
         "Own Vendor Demo, 12 Sample Street, 0312345678", "12 Sample Street 0312345678", "Own Vendor Demo - 0312345678", "Phone: 555-0100, 0312345678",
         "0312345678      05.05.2026      05.06.2026", "0312345678 +",
         "Demo Hotel 0312345678", "Demo Items Ltd 0312345678", "Business licence: 0312345678",
+        # labels that do not say "tax", next to words that begin like a known label (Netherlands: net, Poland: po)
+        "Netherlands reg. no: 552178921B01", "Poland registration no: 5260001246", "Reg. no. (Netherlands): 0312345678", "Portugal reg: 501234567",
+        "Registration No: 12345-6789", "Registration No: GB 12345", "Registration No: 0312345678     10,000.00     10,000.00",
+        "Contact and registration: 0312345678",
         # nine digits in groups of three look like an amount
-        "VAT: 123.456.789", "BTW: 123.456.789"]
+        "VAT: 123.456.789", "BTW: 123.456.789", "Registration No: 123.456.789"]
 HARMLESS_LABELS = ["Mã tra cứu", "Mẫu số", "Mã của CQT", "Ký hiệu", "Tracking number", "Quote no", "Job number", "Batch", "Shipment", "Meter number",
                    "Vehicle", "Contact", "Phone", "Company No", "Invoice no", "Order", "Reference", "Bank account"]
 

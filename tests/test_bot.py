@@ -108,10 +108,11 @@ def stub(tmp_path, monkeypatch):
             if self.path == "/login":
                 self.answer(200, b"<form method=post><input id=u><input id=p><button>Go</button></form>")
             elif self.path.startswith("/list"):
-                links = self.rows or list(self.files)
+                links = self.rows(self.path) if callable(self.rows) else self.rows or list(self.files)
                 items = "".join(f"<li><a href='{link}'>PDF</a></li>" for link in links)
                 following = self.following(self.path) if callable(self.following) else self.following
-                self.answer(200, f"<ul>{items}</ul><b>{self.count or len(links)}</b>{following}".encode())
+                count = self.count(self.path) if callable(self.count) else self.count
+                self.answer(200, f"<ul>{items}</ul><b>{count or len(links)}</b>{following}".encode())
             else:
                 self.answer(*self.files.get(self.path, (404, b"")))
 
@@ -236,6 +237,32 @@ def test_last_page_that_still_has_a_next_button(stub, tmp_path, following):
     stub.count = 3
     with pytest.raises(PortalError, match="lists 3 invoices but the bot found 2"):
         run_portal(stub.config, *PERIOD, tmp_path)
+
+
+def test_invoice_that_disappears_between_two_pages(stub, tmp_path):
+    """Seven invoices on page 1. One is removed, so another one moves from page 2 to page 1 and the bot never sees it."""
+    stub.files = {f"/{n}.pdf": (200, b"%PDF-" + str(n).encode()) for n in range(1, 8)}
+    second = lambda path: "page=2" in path  # noqa: E731
+    stub.rows = staticmethod(lambda path: ["/6.pdf", "/7.pdf"] if second(path) else ["/1.pdf", "/2.pdf", "/3.pdf", "/4.pdf"])
+    stub.count = staticmethod(lambda path: 6 if second(path) else 7)
+    stub.following = staticmethod(lambda path: "" if second(path) else "<a class=next href='/list?page=2'>Next</a>")
+    with pytest.raises(PortalError, match="changed from 7 to 6 while the bot was reading"):
+        run_portal(stub.config, *PERIOD, tmp_path)
+    assert len(list((tmp_path / "inbox" / "stub").glob("*.pdf"))) == 6  # what was found is kept
+
+
+def test_pages_in_the_fragment(stub, tmp_path, monkeypatch):
+    """/list#page=2: the server sees one address, a script on the page shows the rows."""
+    stub.files = {f"/{n}.pdf": (200, b"%PDF-" + str(n).encode()) for n in range(1, 8)}
+    stub.rows, stub.count = ["/1.pdf"], 7
+    stub.following = """<a class=next href="#">Next</a><script>
+        function show() {
+          const page = Number(location.hash.slice(6) || 1), all = [[1, 2, 3], [4, 5, 6], [7]][page - 1]
+          document.querySelector('ul').innerHTML = all.map(n => `<li><a href="/${n}.pdf">PDF</a></li>`).join('')
+          document.querySelector('a.next').href = page < 3 ? '#page=' + (page + 1) : '#'
+        }
+        addEventListener('hashchange', show); show()</script>"""
+    assert run_portal(stub.config, *PERIOD, tmp_path) == (7, 0)
 
 
 def stop(pid) -> bool:
